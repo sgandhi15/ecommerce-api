@@ -1,0 +1,61 @@
+---
+/* Served for unknown paths (Cloudflare: not_found_handling in wrangler.jsonc). */
+import { url } from '../lib/urls';
+import '../styles/tokens.css';
+import '../styles/base.css';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Page not found — Ecommerce API</title>
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <style>
+      main {
+        display: grid;
+        place-items: center;
+        min-height: 100dvh;
+        padding: var(--gutter);
+      }
+
+      .panel {
+        display: grid;
+        gap: 12px;
+        max-width: 440px;
+        text-align: center;
+      }
+
+      h1 {
+        font-size: 20px;
+        letter-spacing: -0.01em;
+      }
+
+      p {
+        color: var(--muted);
+      }
+
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 16px;
+        margin-top: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="panel">
+        <h1>There is no page here</h1>
+        <p>The link may be old, or the address mistyped.</p>
+        <nav aria-label="Pages">
+          <a class="link" href={url()}>See how a request moves →</a>
+          <a class="link" href={url('reference/')}>API reference →</a>
+        </nav>
+      </div>
+    </main>
+  </body>
+</html>

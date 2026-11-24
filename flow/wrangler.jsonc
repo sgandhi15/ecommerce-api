@@ -1,0 +1,22 @@
+{
+  // The site on Cloudflare: a static-assets-only Worker on sarthak.page's
+  // /ecommerce-api paths (the rest of sarthak.page is untouched).
+  // Deploy with `pnpm deploy:cf`, which builds into dist-cf/ecommerce-api first:
+  // assets are looked up by their full path, so they sit in that subfolder.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ecommerce-api-flow",
+  "compatibility_date": "2026-11-20",
+  "assets": {
+    "directory": "./dist-cf",
+    // /ecommerce-api/login -> /ecommerce-api/login/
+    "html_handling": "auto-trailing-slash",
+    // unknown pages get /ecommerce-api/404.html
+    "not_found_handling": "404-page",
+  },
+  "routes": [
+    { "pattern": "sarthak.page/ecommerce-api", "zone_name": "sarthak.page" },
+    { "pattern": "sarthak.page/ecommerce-api/*", "zone_name": "sarthak.page" },
+  ],
+  "workers_dev": false,
+  "preview_urls": false,
+}

@@ -1,5 +1,6 @@
 /* The player: play / pause, stepping, keys, outcomes. */
 import { expect, test } from '@playwright/test';
+import { at } from './site';
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -68,21 +69,63 @@ test('autoplay: from the sidebar and "Watch the flow", not on direct loads', asy
 
   // picking an operation in the sidebar starts it
   await page.locator('.sidebar').getByRole('link', { name: /Log in/ }).click();
-  await expect(page).toHaveURL(/\/login\/$/);
+  await expect(page).toHaveURL(at('login/'));
   await expect(play).toHaveText('Pause');
 
   // so does "Watch the flow" on the reference
   await page.getByRole('link', { name: 'API reference' }).click();
   await page.locator('#post-users').getByRole('link', { name: 'Watch the flow →' }).click();
-  await expect(page).toHaveURL(/\/register\/$/);
+  await expect(page).toHaveURL(at('register/'));
   await expect(play).toHaveText('Pause');
 
   // going back does not
   await page.goBack();
   await page.goBack();
-  await expect(page).toHaveURL(/\/login\/$/);
+  await expect(page).toHaveURL(at('login/'));
   await expect(play).toHaveText('Play');
 
   await page.reload();
   await expect(play).toHaveText('Play');
+});
+
+/*
+ * On a slow connection the page is visible (and clickable) before its
+ * JavaScript has loaded. Those clicks must not be lost.
+ */
+test.describe('clicks before the scripts have loaded', () => {
+  // Only the player's own code (the Svelte runtime and the component) is
+  // slow: the page and its small scripts are already there, as on a slow
+  // connection where those come first.
+  test.beforeEach(async ({ page }) => {
+    await page.route(
+      (url) => /\/_astro\/(client|FlowPlayer)\.[\w-]+\.js$/.test(url.pathname),
+      async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+        await route.continue();
+      },
+    );
+  });
+
+  test('a "What if…" outcome', async ({ page }) => {
+    await page.goto('');
+    await expect(page.locator('.stage[data-ready]')).toHaveCount(0); // really early
+    await page.locator('.variant', { hasText: 'Cart is empty' }).click();
+    await expect(page.locator('.play')).toHaveText('Pause', { timeout: 10_000 });
+    await expect(page.locator('.variant:has(:checked)')).toHaveText('Cart is empty');
+  });
+
+  test('Play', async ({ page }) => {
+    await page.goto('');
+    await expect(page.locator('.stage[data-ready]')).toHaveCount(0);
+    await page.locator('.play').click();
+    await expect(page.locator('.play')).toHaveText('Pause', { timeout: 10_000 });
+  });
+
+  test('a sidebar link still autoplays', async ({ page }) => {
+    await page.goto('');
+    await expect(page.locator('.stage[data-ready]')).toHaveCount(0);
+    await page.locator('.sidebar').getByRole('link', { name: /Log in/ }).click();
+    await expect(page).toHaveURL(at('login/'));
+    await expect(page.locator('.play')).toHaveText('Pause', { timeout: 10_000 });
+  });
 });

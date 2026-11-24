@@ -10,13 +10,14 @@
   import Diagram from './Diagram.svelte';
   import { createPlayer, type Player, type PlayerState } from '../../lib/player';
   import type { Scenario } from '../../lib/scenarios';
-  import { takeAutoplay } from '../../lib/autoplay';
+  import { takeAutoplay, takeEarlyClick } from '../../lib/autoplay';
 
   let { scenario }: { scenario: Scenario } = $props();
 
   let svg = $state<SVGSVGElement>();
   let player: Player | null = null;
   let variantIndex = $state(0);
+  let ready = $state(false);
   let ps = $state<PlayerState>({ index: -1, stepDone: false, busy: false, running: false });
 
   const variant = $derived(scenario.variants[variantIndex]);
@@ -36,8 +37,20 @@
   onMount(() => {
     player = createPlayer(svg!, (next) => (ps = next));
     player.load(steps);
-    // opened from the sidebar or "Watch the flow": start right away
-    if (takeAutoplay()) player.playPause();
+
+    // A control clicked while this was still loading, or opened from the
+    // sidebar / "Watch the flow": act on it now (see lib/autoplay.ts).
+    const early = takeEarlyClick();
+    const autoplay = takeAutoplay();
+    if (early?.action === 'variant') {
+      variantIndex = early.index;
+      chooseVariant();
+    } else if (early?.action === 'step') {
+      player.goTo(early.index);
+    } else if (early?.action === 'play' || autoplay) {
+      player.playPause();
+    }
+    ready = true;
 
     // Space and the arrow keys drive playback, unless a control has focus.
     const onKey = (event: KeyboardEvent) => {
@@ -68,7 +81,7 @@
   const PAUSE = 'M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z';
 </script>
 
-<section class="panel stage" aria-label="Flow diagram">
+<section class="panel stage" aria-label="Flow diagram" data-ready={ready ? '' : undefined}>
   <div class="stage-head">
     <div class="endpoint">
       <span class="method" data-method={scenario.method}>{scenario.method}</span>
@@ -78,7 +91,11 @@
     <div class="variants" role="radiogroup" aria-labelledby="variants-label">
       <span class="variants-label" id="variants-label">What if…</span>
       {#each scenario.variants as option, i (option.id)}
-        <label class="variant" data-tone={option.status >= 400 ? 'bad' : 'good'}>
+        <label
+          class="variant"
+          data-tone={option.status >= 400 ? 'bad' : 'good'}
+          data-early="variant:{i}"
+        >
           <input
             type="radio"
             name="variant"
@@ -102,6 +119,7 @@
         <li>
           <button
             class="step-dot"
+            data-early="step:{i}"
             type="button"
             title={step.title}
             aria-label="Step {i + 1}: {step.title}"
@@ -156,7 +174,13 @@
           <path d="M10.5 2.5 5 8l5.5 5.5" />
         </svg>
       </button>
-      <button class="play" type="button" title="Play / pause (Space)" onclick={() => player?.playPause()}>
+      <button
+        class="play"
+        type="button"
+        title="Play / pause (Space)"
+        data-early="play"
+        onclick={() => player?.playPause()}
+      >
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d={playing ? PAUSE : PLAY} /></svg>
         <span>{playing ? 'Pause' : finished ? 'Replay' : 'Play'}</span>
       </button>

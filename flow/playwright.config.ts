@@ -1,24 +1,29 @@
 import { defineConfig } from '@playwright/test';
+import { SITE_URL } from './tests/site';
 
 /*
- * Tests run against the built site (`pnpm build` first), served by
- * `astro preview` exactly as the API serves it: under /flow/.
- * They use the locally installed Google Chrome (channel: 'chrome').
+ * By default the tests run against the built site (`pnpm build` first),
+ * served by `astro preview` exactly as the API serves it: under /flow/.
+ * With FLOW_TEST_URL set they run against that URL instead (no local server),
+ * e.g. the deployed copy. They use the installed Google Chrome.
  */
 const PORT = 4329;
+const remote = !!process.env.FLOW_TEST_URL;
 
 export default defineConfig({
   testDir: 'tests',
   fullyParallel: true,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
-    baseURL: `http://localhost:${PORT}/flow/`,
+    baseURL: SITE_URL,
     channel: 'chrome',
   },
-  webServer: {
-    // --ignore-lock: always run in the foreground, so Playwright owns the server
-    command: `pnpm exec astro preview --port ${PORT} --ignore-lock`,
-    url: `http://localhost:${PORT}/flow/`,
-    reuseExistingServer: !process.env.CI,
-  },
+  webServer: remote
+    ? undefined
+    : {
+        // --ignore-lock: always run in the foreground, so Playwright owns the server
+        command: `pnpm exec astro preview --port ${PORT} --ignore-lock`,
+        url: SITE_URL,
+        reuseExistingServer: !process.env.CI,
+      },
 });

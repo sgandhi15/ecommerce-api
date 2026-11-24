@@ -8,7 +8,9 @@
     "dev": "astro dev",
     "build": "astro check && astro build",
     "preview": "astro preview",
-    "test": "playwright test"
+    "test": "playwright test",
+    "build:cf": "rm -rf dist-cf && FLOW_BASE=/ecommerce-api FLOW_OUT_DIR=dist-cf/ecommerce-api astro build",
+    "deploy:cf": "pnpm build:cf && wrangler deploy"
   },
   "dependencies": {
     "@astrojs/svelte": "9.1.6",
@@ -19,6 +21,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@playwright/test": "^1.65.1",
-    "@types/node": "^24.19.2"
+    "@types/node": "^24.19.2",
+    "wrangler": "^4.167.0"
   }
 }

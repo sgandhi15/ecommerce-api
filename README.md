@@ -35,6 +35,8 @@ pnpm build:flow           # type-check and build into public/flow (what the API 
 pnpm test:flow            # Playwright tests against the built site (uses your installed Google Chrome)
 ```
 
+It is also live at **https://sarthak.page/ecommerce-api/**, on Cloudflare: `pnpm deploy:flow` builds a copy for that path into `flow/dist-cf` and deploys it with Wrangler. That copy is served by a static-assets Worker (`flow/wrangler.jsonc`) on the `sarthak.page/ecommerce-api*` routes; the rest of sarthak.page is untouched. Check the live site with `FLOW_TEST_URL=https://sarthak.page/ecommerce-api/ pnpm test:flow`.
+
 `public/flow` is build output and is not committed. Run `pnpm build:flow` once before opening `/flow` from `pnpm start:dev`. The Docker image builds the site itself.
 
 How it is put together:

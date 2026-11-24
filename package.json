@@ -21,7 +21,8 @@
     "docs:openapi": "node scripts/export-openapi.mjs",
     "dev:flow": "pnpm --dir flow dev",
     "build:flow": "pnpm --dir flow build",
-    "test:flow": "pnpm --dir flow test"
+    "test:flow": "pnpm --dir flow test",
+    "deploy:flow": "pnpm --dir flow deploy:cf"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",

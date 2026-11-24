@@ -1,5 +1,6 @@
 /* Moving around: client-side navigation, tabs, links, history, small screens. */
 import { expect, test, type Page } from '@playwright/test';
+import { at } from './site';
 
 /** A marker on window survives client-side navigation, not a page load. */
 const mark = (page: Page) => page.evaluate(() => ((window as any).__marker = 1));
@@ -15,14 +16,14 @@ test.describe('navigation', () => {
     await expect(tabs.locator('[aria-current="page"]')).toHaveText('Request flow');
 
     await tabs.getByRole('link', { name: 'API reference' }).click();
-    await expect(page).toHaveURL(/\/flow\/reference\/$/);
+    await expect(page).toHaveURL(at('reference/'));
     await expect(page).toHaveTitle('API reference — Ecommerce API');
     await expect(tabs.locator('[aria-current="page"]')).toHaveText('API reference');
     await expect(page.locator('.tab-indicator')).toHaveCount(1);
     expect(await marked(page)).toBe(true);
 
     await tabs.getByRole('link', { name: 'Request flow' }).click();
-    await expect(page).toHaveURL(/\/flow\/$/);
+    await expect(page).toHaveURL(at(''));
     await expect(tabs.locator('[aria-current="page"]')).toHaveText('Request flow');
     expect(await marked(page)).toBe(true);
   });
@@ -31,14 +32,14 @@ test.describe('navigation', () => {
     await page.goto('');
     await mark(page);
     await page.locator('.sidebar').getByRole('link', { name: /Log in/ }).click();
-    await expect(page).toHaveURL(/\/flow\/login\/$/);
+    await expect(page).toHaveURL(at('login/'));
     await expect(page.locator('.endpoint code')).toHaveText('/auth/login');
     await expect(page.locator('.sidebar-item[aria-current="page"]')).toContainText('Log in');
 
     await page.getByRole('link', { name: 'API reference' }).click();
     await expect(page).toHaveURL(/reference/);
     await page.getByRole('link', { name: 'Request flow' }).click();
-    await expect(page).toHaveURL(/\/flow\/login\/$/);
+    await expect(page).toHaveURL(at('login/'));
     expect(await marked(page)).toBe(true);
   });
 
@@ -52,7 +53,7 @@ test.describe('navigation', () => {
     await expect(page.locator('.sidebar-item[aria-current="page"]')).toHaveAttribute('data-key', 'post-users');
 
     await page.locator('#post-users').getByRole('link', { name: 'Watch the flow →' }).click();
-    await expect(page).toHaveURL(/\/flow\/register\/$/);
+    await expect(page).toHaveURL(at('register/'));
     await expect(page.locator('.endpoint code')).toHaveText('/users');
 
     await page.goBack();

@@ -55,6 +55,26 @@ const { title, heading, description, page, current, fit = false } = Astro.props;
         apply();
         document.addEventListener('astro:after-swap', apply);
       })();
+
+      // Clicks before the page's scripts have loaded (see lib/autoplay.ts):
+      // autoplay links, and stage controls clicked while the player loads.
+      // Capture phase, so the router (which handles link clicks) can't hide them.
+      document.addEventListener(
+        'click',
+        (event) => {
+          if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          const link = event.target.closest('a[data-autoplay]');
+          if (link) {
+            try {
+              sessionStorage.setItem('flow:autoplay', new URL(link.href).pathname);
+            } catch {}
+          }
+          const control = event.target.closest('.stage:not([data-ready]) [data-early]');
+          if (control) window.__flowEarly = control.dataset.early;
+        },
+        true,
+      );
+      document.addEventListener('astro:after-swap', () => delete window.__flowEarly);
     </script>
   </head>
   <body>
@@ -75,9 +95,5 @@ const { title, heading, description, page, current, fit = false } = Astro.props;
         </main>
       </div>
     </div>
-    <script>
-      import { watchAutoplayLinks } from '../lib/autoplay';
-      watchAutoplayLinks();
-    </script>
   </body>
 </html>

@@ -1,39 +1,42 @@
 /*
- * "Play when you get there": links marked data-autoplay (the flow sidebar,
- * "Watch the flow →") start the flow they open. Loading a page directly,
- * refreshing or going back does not, so a shared link never starts moving on
- * its own.
+ * Acting on clicks that happen before the page's JavaScript has loaded.
+ *
+ * A tiny script inlined in the page head (Shell.astro) runs before anything
+ * can be clicked and notes two things for the flow player to pick up when it
+ * starts:
+ *
+ *  - "Play when you get there": links marked data-autoplay (the flow
+ *    sidebar, "Watch the flow →") start the flow they open. Loading a page
+ *    directly, refreshing or going back does not, so a shared link never
+ *    starts moving on its own.
+ *  - The stage control clicked while the player was still loading (Play, a
+ *    step dot, a "What if…" outcome), so that click is not lost.
  */
-const KEY = 'flow:autoplay';
+export const AUTOPLAY_KEY = 'flow:autoplay';
 
-/** Remember that the page this link opens should start playing. */
-export function watchAutoplayLinks() {
-  // Capture phase: the router handles (and preventDefaults) link clicks
-  // first in the normal phase.
-  document.addEventListener(
-    'click',
-    (event) => {
-      if (event.button !== 0) return;
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const link = (event.target as Element).closest<HTMLAnchorElement>('a[data-autoplay]');
-      if (!link) return;
-      try {
-        sessionStorage.setItem(KEY, new URL(link.href).pathname);
-      } catch {
-        // storage unavailable: the flow just waits for Play
-      }
-    },
-    true,
-  );
+declare global {
+  interface Window {
+    /** set by the inline script in Shell.astro: "play", "step:3", "variant:1" */
+    __flowEarly?: string;
+  }
 }
 
 /** Whether this page was opened by an autoplay link (asks only once). */
 export function takeAutoplay(): boolean {
   try {
-    const path = sessionStorage.getItem(KEY);
-    sessionStorage.removeItem(KEY);
+    const path = sessionStorage.getItem(AUTOPLAY_KEY);
+    sessionStorage.removeItem(AUTOPLAY_KEY);
     return path === location.pathname;
   } catch {
     return false;
   }
+}
+
+/** The stage control clicked before the player was ready, if any (asks only once). */
+export function takeEarlyClick(): { action: string; index: number } | null {
+  const early = window.__flowEarly;
+  delete window.__flowEarly;
+  if (!early) return null;
+  const [action, index] = early.split(':');
+  return { action, index: Number(index) || 0 };
 }
