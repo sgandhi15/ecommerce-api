@@ -1,0 +1,8 @@
+---
+import FlowPage from '../components/flow/FlowPage.astro';
+import { DEFAULT_SCENARIO, scenarios } from '../lib/scenarios';
+
+const scenario = scenarios.find((s) => s.id === DEFAULT_SCENARIO)!;
+---
+
+<FlowPage scenario={scenario} />

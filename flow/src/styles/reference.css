@@ -1,0 +1,141 @@
+/* The API reference page. */
+
+.reference {
+  display: grid;
+  gap: 32px;
+}
+
+.ref-intro h2 {
+  margin-bottom: 12px;
+}
+
+.ref-intro code {
+  font-size: 12.5px;
+}
+
+.ref-group {
+  display: grid;
+  gap: 16px;
+}
+
+.ref-group > h2 {
+  font-size: 18px;
+  letter-spacing: -0.01em;
+}
+
+.endpoint-card {
+  scroll-margin-top: var(--frame-y);
+  transition:
+    border-color var(--fast),
+    box-shadow var(--fast);
+}
+
+/* the endpoint named in the URL (#post-orders) */
+.endpoint-card:target {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.http-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 15px;
+}
+
+.http-line .method {
+  font-size: 13px;
+}
+
+.http-line code {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.http-line .link {
+  margin-left: auto;
+  font-size: 13px;
+}
+
+.endpoint-card h3 {
+  margin: 24px 0 10px;
+}
+
+.endpoint-card h3 code {
+  margin-left: 6px;
+  color: var(--ink);
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.body-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.body-grid pre {
+  max-height: 320px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th,
+td {
+  padding: 10px 16px 10px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+tr:last-child td {
+  border-bottom: 0;
+}
+
+th:not(:last-child),
+td:not(:last-child) {
+  width: 1%;
+  padding-right: 32px;
+  white-space: nowrap;
+}
+
+td code {
+  font-size: 12.5px;
+}
+
+.field-need,
+.field-note {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.field-need[data-required] {
+  color: var(--err);
+  font-weight: 600;
+}
+
+@media (max-width: 760px) {
+  .body-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

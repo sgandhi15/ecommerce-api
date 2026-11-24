@@ -9,7 +9,7 @@ import {
 
 export class AddToCartDto {
   @ApiProperty({
-    description: 'The product ID to add to cart',
+    description: 'MongoDB ObjectId of the product.',
     example: '507f1f77bcf86cd799439011',
   })
   @IsNotEmpty()
@@ -17,7 +17,8 @@ export class AddToCartDto {
   productId: string;
 
   @ApiProperty({
-    description: 'The quantity of the product',
+    description:
+      "Added to the quantity already in the cart, if the product is there. The total may not exceed the product's stock.",
     example: 2,
     minimum: 1,
   })

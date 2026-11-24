@@ -31,13 +31,13 @@ export class UsersController {
     name: 'page',
     required: false,
     type: Number,
-    description: 'Page number',
+    description: 'Starts at 1 (the default).',
   })
   @ApiQuery({
     name: 'limit',
     required: false,
     type: Number,
-    description: 'Items per page',
+    description: 'Default 10, at most 100.',
   })
   @Get()
   findAll(@Query('page') page?: string, @Query('limit') limit?: string) {
@@ -54,14 +54,14 @@ export class UsersController {
   }
 
   @ApiOperation({ summary: 'Get user by email' })
-  @ApiParam({ name: 'email', description: 'User email' })
+  @ApiParam({ name: 'email' })
   @Get('email/:email')
   findByEmail(@Param('email') email: string) {
     return this.usersService.findByEmail(email);
   }
 
   @ApiOperation({ summary: 'Get user by ID' })
-  @ApiParam({ name: 'id', description: 'User ID' })
+  @ApiParam({ name: 'id', description: 'MongoDB ObjectId (400 if malformed).' })
   @Get(':id')
   findById(@Param('id') id: string) {
     if (!Types.ObjectId.isValid(id)) {
@@ -71,7 +71,7 @@ export class UsersController {
   }
 
   @ApiOperation({ summary: 'Update a user' })
-  @ApiParam({ name: 'id', description: 'User ID' })
+  @ApiParam({ name: 'id', description: 'MongoDB ObjectId (400 if malformed).' })
   @ApiBody({ type: UpdateUserDto })
   @Put(':id')
   update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
@@ -82,7 +82,7 @@ export class UsersController {
   }
 
   @ApiOperation({ summary: 'Delete a user' })
-  @ApiParam({ name: 'id', description: 'User ID' })
+  @ApiParam({ name: 'id', description: 'MongoDB ObjectId (400 if malformed).' })
   @Delete(':id')
   remove(@Param('id') id: string) {
     if (!Types.ObjectId.isValid(id)) {

@@ -1,0 +1,58 @@
+---
+/*
+ * Shown instead of the flow page below 900px wide (see flow.css), until the
+ * reader continues anyway - remembered for the browser session.
+ */
+import { url } from '../../lib/urls';
+---
+
+<section class="notice" aria-labelledby="notice-title">
+  <div class="notice-card">
+    <svg class="notice-art" viewBox="0 0 200 124" aria-hidden="true">
+      <rect class="art-frame" x="6" y="4" width="188" height="100" rx="8"></rect>
+      <path class="art-frame" d="M84 104v12m32-12v12M66 118h68"></path>
+      <rect class="art-zone" x="62" y="14" width="122" height="54" rx="5"></rect>
+      <rect class="art-zone" x="62" y="74" width="122" height="22" rx="5"></rect>
+      <path class="art-wire" d="M44 32h36M80 32v8M106 32v8M132 32v8M158 32v8M80 32h78"></path>
+      <path class="art-wire" d="M88 52v30M114 52v30M140 52v30M166 52v30"></path>
+      <path class="art-bus" d="M74 60h100"></path>
+      <rect class="art-box" x="16" y="24" width="28" height="16" rx="3"></rect>
+      {
+        [70, 96, 122, 148].map((x) => (
+          <rect class="art-box" x={x} y="40" width="20" height="12" rx="2.5" />
+        ))
+      }
+      {
+        [80, 106, 132, 158].map((x) => (
+          <rect class="art-box" x={x} y="80" width="16" height="10" rx="5" />
+        ))
+      }
+      <rect class="art-packet" x="50" y="28" width="16" height="8" rx="4"></rect>
+    </svg>
+    <h2 class="notice-title" id="notice-title">This one is built for a bigger screen</h2>
+    <p class="notice-text">
+      The request flow is an animated diagram of the whole system — client, modules, event bus and
+      database, side by side. On a screen this narrow you would only see a slice of it at a time.
+    </p>
+    <p class="notice-text">
+      Open it on a laptop or desktop for the full picture. The API reference reads well on any
+      screen.
+    </p>
+    <div class="notice-actions">
+      <a class="notice-button primary" href={url('reference/')}>Read the API reference</a>
+      <button class="notice-button" type="button" data-continue>Continue anyway</button>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.addEventListener('click', (event) => {
+    if (!(event.target as Element).closest('[data-continue]')) return;
+    document.documentElement.dataset.smallScreen = 'accepted';
+    try {
+      sessionStorage.setItem('flow:small-screen-ok', '1');
+    } catch {
+      // private mode: the choice lasts until the page is closed
+    }
+  });
+</script>

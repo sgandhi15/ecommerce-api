@@ -1,0 +1,88 @@
+/* The player: play / pause, stepping, keys, outcomes. */
+import { expect, test } from '@playwright/test';
+
+test.use({ viewport: { width: 1440, height: 900 } });
+
+test('play, pause and resume', async ({ page }) => {
+  await page.goto('');
+  const play = page.locator('.play');
+  await expect(play).toHaveText('Play');
+  await play.click();
+  await expect(play).toHaveText('Pause');
+  await expect(page.locator('.step-dot[aria-current="step"]')).toHaveText('1');
+  await expect(page.locator('.packet')).toHaveCount(1);
+
+  await play.click();
+  await expect(play).toHaveText('Play');
+  const at = await page.locator('.packet').getAttribute('transform');
+  await page.waitForTimeout(400);
+  expect(await page.locator('.packet').getAttribute('transform'), 'paused packet moved').toBe(at);
+
+  await page.keyboard.press(' ');
+  await expect(play).toHaveText('Pause');
+});
+
+test('steps: dots, arrows, restart', async ({ page }) => {
+  await page.goto('');
+  const current = page.locator('.step-dot[aria-current="step"]');
+  await page.locator('.step-dot').nth(4).click();
+  await expect(current).toHaveText('5');
+  await expect(page.locator('.step-dot[data-done]')).toHaveCount(4);
+  await expect(page.locator('.caption-stack > [data-shown] .caption-title')).toHaveText(
+    await page.locator('.step-dot').nth(4).getAttribute('title') ?? '',
+  );
+
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('ArrowRight');
+  await expect(current).toHaveText('6');
+  await page.keyboard.press('ArrowLeft');
+  await expect(current).toHaveText('5');
+
+  await page.getByRole('button', { name: 'Restart' }).click();
+  await expect(current).toHaveCount(0);
+  await expect(page.locator('.caption-stack > [data-shown] .caption-title')).toHaveText('Place an order');
+});
+
+test('choosing an outcome plays it', async ({ page }) => {
+  await page.goto('');
+  await page.locator('.variant', { hasText: 'Cart is empty' }).click();
+  await expect(page.locator('.play')).toHaveText('Pause');
+  const dots = page.locator('.step-dot');
+  expect(await dots.count()).toBeLessThan(12);
+  await dots.last().click();
+  await expect(page.locator('.packet[data-kind="err"]')).toHaveCount(1);
+});
+
+test('a finished flow offers Replay', async ({ page }) => {
+  await page.goto('hello/');
+  await page.locator('.step-dot').last().click();
+  await expect(page.locator('.play')).toHaveText('Replay', { timeout: 10_000 });
+});
+
+test('autoplay: from the sidebar and "Watch the flow", not on direct loads', async ({ page }) => {
+  const play = page.locator('.play');
+
+  // opening a link directly (or refreshing) waits for Play
+  await page.goto('');
+  await expect(play).toHaveText('Play');
+
+  // picking an operation in the sidebar starts it
+  await page.locator('.sidebar').getByRole('link', { name: /Log in/ }).click();
+  await expect(page).toHaveURL(/\/login\/$/);
+  await expect(play).toHaveText('Pause');
+
+  // so does "Watch the flow" on the reference
+  await page.getByRole('link', { name: 'API reference' }).click();
+  await page.locator('#post-users').getByRole('link', { name: 'Watch the flow →' }).click();
+  await expect(page).toHaveURL(/\/register\/$/);
+  await expect(play).toHaveText('Pause');
+
+  // going back does not
+  await page.goBack();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/login\/$/);
+  await expect(play).toHaveText('Play');
+
+  await page.reload();
+  await expect(play).toHaveText('Play');
+});

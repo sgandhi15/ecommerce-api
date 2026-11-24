@@ -16,7 +16,13 @@ import {
 import { CreateProductDto } from './dtos/create-product.dto';
 import { ProductsService } from './products.service';
 import { AuthGuard } from 'src/auth/auth.guard';
-import { ApiBody, ApiOperation, ApiParam, ApiQuery } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiOperation,
+  ApiParam,
+  ApiQuery,
+} from '@nestjs/swagger';
 import type { AuthenticatedRequest } from 'src/auth/auth.controller';
 import { UserRole } from 'src/users/schemas/user.schema';
 import { UpdateProductDto } from './dtos/update-product.dto';
@@ -29,6 +35,7 @@ export class ProductsController {
   @ApiOperation({ summary: 'Create a product' })
   @ApiBody({ type: CreateProductDto })
   @UseGuards(AuthGuard)
+  @ApiBearerAuth()
   @Post()
   create(
     @Body() createProductDto: CreateProductDto,
@@ -50,13 +57,13 @@ export class ProductsController {
     name: 'page',
     required: false,
     type: Number,
-    description: 'Page number',
+    description: 'Starts at 1 (the default).',
   })
   @ApiQuery({
     name: 'limit',
     required: false,
     type: Number,
-    description: 'Items per page',
+    description: 'Default 10, at most 100.',
   })
   @Get()
   findAll(@Query('page') page?: string, @Query('limit') limit?: string) {
@@ -73,7 +80,7 @@ export class ProductsController {
   }
 
   @ApiOperation({ summary: 'Get a product by ID' })
-  @ApiParam({ name: 'id', description: 'Product ID' })
+  @ApiParam({ name: 'id', description: 'MongoDB ObjectId of the product.' })
   @Get(':id')
   findById(@Param('id') id: string) {
     return this.productsService.findById(id);
@@ -81,7 +88,8 @@ export class ProductsController {
 
   @ApiOperation({ summary: 'Update a product by ID' })
   @UseGuards(AuthGuard)
-  @ApiParam({ name: 'id', description: 'Product ID' })
+  @ApiBearerAuth()
+  @ApiParam({ name: 'id', description: 'MongoDB ObjectId of the product.' })
   @Put(':id')
   update(
     @Param('id') id: string,
@@ -104,7 +112,8 @@ export class ProductsController {
 
   @ApiOperation({ summary: 'Delete a product by ID' })
   @UseGuards(AuthGuard)
-  @ApiParam({ name: 'id', description: 'Product ID' })
+  @ApiBearerAuth()
+  @ApiParam({ name: 'id', description: 'MongoDB ObjectId of the product.' })
   @Delete(':id')
   async delete(@Param('id') id: string, @Req() req: AuthenticatedRequest) {
     if (!Types.ObjectId.isValid(id)) {

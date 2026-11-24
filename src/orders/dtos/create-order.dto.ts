@@ -8,33 +8,33 @@ import {
 } from 'class-validator';
 
 export class ShippingAddressDto {
-  @ApiProperty({ description: 'Street address', example: '123 Main St' })
+  @ApiProperty({ example: '123 Main St' })
   @IsNotEmpty()
   @IsString()
   street: string;
 
-  @ApiProperty({ description: 'City', example: 'New York' })
+  @ApiProperty({ example: 'New York' })
   @IsNotEmpty()
   @IsString()
   city: string;
 
-  @ApiProperty({ description: 'State/Province', example: 'NY' })
+  @ApiProperty({ description: 'State or province.', example: 'NY' })
   @IsNotEmpty()
   @IsString()
   state: string;
 
-  @ApiProperty({ description: 'Postal/ZIP code', example: '10001' })
+  @ApiProperty({ description: 'Postal or ZIP code.', example: '10001' })
   @IsNotEmpty()
   @IsString()
   postalCode: string;
 
-  @ApiProperty({ description: 'Country', example: 'United States' })
+  @ApiProperty({ example: 'United States' })
   @IsNotEmpty()
   @IsString()
   country: string;
 
   @ApiProperty({
-    description: 'Additional address information',
+    description: 'Apartment, floor, delivery notes and the like.',
     required: false,
   })
   @IsOptional()
@@ -44,7 +44,8 @@ export class ShippingAddressDto {
 
 export class CreateOrderDto {
   @ApiProperty({
-    description: 'Shipping address for the order',
+    description:
+      'Where to ship. The items come from your cart, which is emptied once the order is placed.',
     type: ShippingAddressDto,
   })
   @ValidateNested()

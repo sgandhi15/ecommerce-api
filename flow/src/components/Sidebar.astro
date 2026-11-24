@@ -1,0 +1,221 @@
+---
+/*
+ * A filterable list of endpoints in collapsible groups, rendered as static
+ * links. The sidebar is kept across navigations (transition:persist in
+ * Shell.astro), so its scroll position and filter survive; the script below
+ * marks the current item after each navigation.
+ *
+ * Keys: "/" focuses the filter; ↑ ↓ move through the list; Enter in the
+ * filter opens the first match; Escape clears it.
+ */
+export interface SidebarItem {
+  key: string;
+  label: string;
+  method: string;
+  hint: string;
+  href: string;
+}
+
+interface Props {
+  groups: { label: string; items: SidebarItem[] }[];
+  current?: string;
+  placeholder?: string;
+  /** opening an item starts its flow playing (see lib/autoplay.ts) */
+  autoplay?: boolean;
+}
+
+const { groups, current, placeholder = 'Filter endpoints', autoplay = false } = Astro.props;
+const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+---
+
+<input
+  class="sidebar-search"
+  type="search"
+  placeholder={placeholder}
+  aria-label={placeholder}
+  autocomplete="off"
+  spellcheck="false"
+/>
+<div class="sidebar-list">
+  {
+    groups.map((group) => {
+      const id = `sidebar-${slug(group.label)}`;
+      return (
+        <section class="sidebar-group">
+          <button
+            class="sidebar-group-trigger"
+            type="button"
+            aria-expanded="true"
+            aria-controls={id}
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M6 3.5 10.5 8 6 12.5" />
+            </svg>
+            <span>{group.label}</span>
+          </button>
+          <div class="sidebar-group-content" id={id} role="group" aria-label={group.label}>
+            {group.items.map((item) => (
+              <a
+                class="sidebar-item"
+                href={item.href}
+                data-key={item.key}
+                data-autoplay={autoplay ? '' : undefined}
+                data-text={`${item.method} ${item.label} ${item.hint}`.toLowerCase()}
+                title={`${item.method} ${item.hint}`}
+                aria-current={item.key === current ? 'page' : undefined}
+              >
+                <span class="method" data-method={item.method}>
+                  {item.method}
+                </span>
+                <span class="sidebar-item-label">{item.label}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      );
+    })
+  }
+  <p class="sidebar-empty" hidden>No endpoints match.</p>
+</div>
+
+<script>
+  const visible = (node: Element) => node.getClientRects().length > 0;
+
+  /** Scroll the list - never the page - until the row is in view. */
+  function reveal(list: HTMLElement, row: Element | null) {
+    if (!row || !visible(row)) return;
+    const box = list.getBoundingClientRect();
+    const r = row.getBoundingClientRect();
+    if (r.left < box.left || r.right > box.right) {
+      list.scrollLeft += r.left - box.left - (box.width - r.width) / 2;
+    }
+    if (r.top < box.top || r.bottom > box.bottom) {
+      list.scrollTop += r.top - box.top - (box.height - r.height) / 2;
+    }
+  }
+
+  function setUp(sidebar: HTMLElement) {
+    const search = sidebar.querySelector<HTMLInputElement>('.sidebar-search')!;
+    const list = sidebar.querySelector<HTMLElement>('.sidebar-list')!;
+    const empty = sidebar.querySelector<HTMLElement>('.sidebar-empty')!;
+    const groups = [...sidebar.querySelectorAll<HTMLElement>('.sidebar-group')];
+    const rows = () =>
+      [...list.querySelectorAll<HTMLElement>('.sidebar-group-trigger, .sidebar-item')].filter(
+        visible,
+      );
+
+    function setOpen(group: HTMLElement, open: boolean) {
+      group.toggleAttribute('data-closed', !open);
+      group.querySelector('.sidebar-group-trigger')!.setAttribute('aria-expanded', String(open));
+    }
+
+    for (const group of groups) {
+      group.querySelector('.sidebar-group-trigger')!.addEventListener('click', () => {
+        setOpen(group, group.hasAttribute('data-closed'));
+      });
+    }
+
+    function filter() {
+      const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+      let matches = 0;
+      for (const group of groups) {
+        let shown = 0;
+        for (const item of group.querySelectorAll<HTMLElement>('.sidebar-item')) {
+          const match = words.every((word) => item.dataset.text!.includes(word));
+          item.hidden = !match;
+          if (match) shown++;
+        }
+        group.hidden = shown === 0;
+        // a filter shows its matches wherever they are
+        if (words.length) setOpen(group, true);
+        matches += shown;
+      }
+      empty.hidden = matches > 0;
+    }
+    search.addEventListener('input', filter);
+
+    search.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        rows()[0]?.focus();
+      } else if (event.key === 'Enter') {
+        list.querySelector<HTMLElement>('.sidebar-item:not([hidden])')?.click();
+      } else if (event.key === 'Escape' && search.value) {
+        search.value = '';
+        filter();
+      }
+    });
+
+    list.addEventListener('keydown', (event) => {
+      const keys: Record<string, number> = { ArrowDown: 1, ArrowUp: -1, ArrowRight: 1, ArrowLeft: -1 };
+      if (!(event.key in keys)) return;
+      const all = rows();
+      const at = all.indexOf(document.activeElement as HTMLElement);
+      if (at === -1) return;
+      event.preventDefault();
+      const next = at + keys[event.key];
+      if (next < 0) search.focus();
+      else all[Math.min(next, all.length - 1)].focus();
+    });
+
+    sidebar.dataset.ready = '';
+  }
+
+  /** Mark the item for the current page (or #anchor) and bring it into view. */
+  function markCurrent(sidebar: HTMLElement) {
+    const root = document.documentElement;
+    const key = root.dataset.page === 'reference' ? location.hash.slice(1) : root.dataset.current;
+    let current: HTMLElement | null = null;
+    for (const item of sidebar.querySelectorAll<HTMLElement>('.sidebar-item')) {
+      const match = !!key && item.dataset.key === key;
+      if (match) {
+        item.setAttribute('aria-current', 'page');
+        current = item;
+      } else {
+        item.removeAttribute('aria-current');
+      }
+    }
+    const group = current?.closest<HTMLElement>('.sidebar-group');
+    if (group?.hasAttribute('data-closed')) {
+      group.removeAttribute('data-closed');
+      group.querySelector('.sidebar-group-trigger')!.setAttribute('aria-expanded', 'true');
+    }
+    reveal(sidebar.querySelector('.sidebar-list')!, current);
+  }
+
+  const sidebar = () => document.querySelector<HTMLElement>('.sidebar');
+
+  document.addEventListener('astro:page-load', () => {
+    const node = sidebar();
+    if (!node) return;
+    if (!('ready' in node.dataset)) setUp(node);
+    markCurrent(node);
+  });
+  // On the reference page items are #anchors: the router scrolls to them
+  // without a page load (and without a hashchange), so mark them here.
+  const remark = () => {
+    const node = sidebar();
+    if (node && document.documentElement.dataset.page === 'reference') markCurrent(node);
+  };
+  window.addEventListener('hashchange', remark);
+  window.addEventListener('popstate', () => setTimeout(remark));
+  document.addEventListener('click', (event) => {
+    const item = (event.target as Element).closest<HTMLAnchorElement>('.sidebar-item[href^="#"]');
+    if (!item) return;
+    for (const other of item.closest('.sidebar')!.querySelectorAll('.sidebar-item[aria-current]')) {
+      other.removeAttribute('aria-current');
+    }
+    item.setAttribute('aria-current', 'page');
+  });
+
+  // "/" jumps to the filter from anywhere on the page.
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
+    if ((event.target as Element).closest('input, textarea, select')) return;
+    const search = sidebar()?.querySelector<HTMLInputElement>('.sidebar-search');
+    if (!search || !visible(search)) return;
+    event.preventDefault();
+    search.focus();
+    search.select();
+  });
+</script>

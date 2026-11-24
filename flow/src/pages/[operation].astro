@@ -1,0 +1,15 @@
+---
+/* /flow/<operation>/ - one static page per operation (the default is /flow/). */
+import type { GetStaticPaths } from 'astro';
+import FlowPage from '../components/flow/FlowPage.astro';
+import { DEFAULT_SCENARIO, scenarios, type Scenario } from '../lib/scenarios';
+
+export const getStaticPaths = (() =>
+  scenarios
+    .filter((scenario) => scenario.id !== DEFAULT_SCENARIO)
+    .map((scenario) => ({ params: { operation: scenario.id }, props: { scenario } }))) satisfies GetStaticPaths;
+
+const { scenario } = Astro.props as { scenario: Scenario };
+---
+
+<FlowPage scenario={scenario} />

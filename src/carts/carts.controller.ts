@@ -11,6 +11,7 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import {
+  ApiBearerAuth,
   ApiBody,
   ApiOperation,
   ApiParam,
@@ -25,6 +26,7 @@ import { UpdateCartItemDto } from './dtos/update-cart.dto';
 import type { AuthenticatedRequest } from 'src/auth/auth.controller';
 
 @ApiTags('cart')
+@ApiBearerAuth()
 @UseGuards(AuthGuard)
 @Controller('cart')
 export class CartsController {
@@ -40,7 +42,7 @@ export class CartsController {
   }
 
   @ApiOperation({ summary: 'Add product to cart' })
-  @ApiResponse({ status: 200, description: 'Product added to cart' })
+  @ApiResponse({ status: 201, description: 'Product added to cart' })
   @ApiBody({ type: AddToCartDto })
   @Post('items')
   async addItem(
@@ -59,7 +61,10 @@ export class CartsController {
 
   @ApiOperation({ summary: 'Update product quantity in cart' })
   @ApiResponse({ status: 200, description: 'Product quantity updated' })
-  @ApiParam({ name: 'productId', description: 'Product ID' })
+  @ApiParam({
+    name: 'productId',
+    description: 'MongoDB ObjectId of a product in your cart.',
+  })
   @Patch('items/:productId')
   async updateItemQuantity(
     @Param('productId') productId: string,
@@ -82,7 +87,10 @@ export class CartsController {
 
   @ApiOperation({ summary: 'Remove product from cart' })
   @ApiResponse({ status: 200, description: 'Product removed from cart' })
-  @ApiParam({ name: 'productId', description: 'Product ID' })
+  @ApiParam({
+    name: 'productId',
+    description: 'MongoDB ObjectId of a product in your cart.',
+  })
   @Delete('items/:productId')
   async removeItem(
     @Param('productId') productId: string,
@@ -100,7 +108,6 @@ export class CartsController {
 
   @ApiOperation({ summary: 'Clear cart' })
   @ApiResponse({ status: 200, description: 'Cart cleared' })
-  @ApiParam({ name: 'productId', description: 'Product ID' })
   @Delete()
   async clearCart(@Req() req: AuthenticatedRequest) {
     const userId = req.user.sub;

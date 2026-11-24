@@ -1,5 +1,10 @@
 node_modules
+**/node_modules
 dist
 *.log
 *.md
 .git
+public/flow
+flow/.astro
+flow/test-results
+flow/playwright-report

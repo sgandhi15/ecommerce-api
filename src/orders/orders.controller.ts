@@ -9,7 +9,13 @@ import {
   Get,
   Query,
 } from '@nestjs/common';
-import { ApiOperation, ApiTags, ApiQuery, ApiBody } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiTags,
+  ApiQuery,
+  ApiBody,
+} from '@nestjs/swagger';
 import { OrdersService } from './orders.service';
 import { ApiParam } from '@nestjs/swagger';
 import { AuthGuard } from '../auth/auth.guard';
@@ -22,6 +28,7 @@ import type { AuthenticatedRequest } from '../auth/auth.controller';
 import { Types } from 'mongoose';
 
 @ApiTags('orders')
+@ApiBearerAuth()
 @UseGuards(AuthGuard)
 @Controller('orders')
 export class OrdersController {
@@ -47,13 +54,13 @@ export class OrdersController {
     name: 'page',
     required: false,
     type: Number,
-    description: 'Page number',
+    description: 'Starts at 1 (the default).',
   })
   @ApiQuery({
     name: 'limit',
     required: false,
     type: Number,
-    description: 'Items per page',
+    description: 'Default 10, at most 50.',
   })
   @Get()
   async getUserOrders(
@@ -80,7 +87,11 @@ export class OrdersController {
   }
 
   @ApiOperation({ summary: 'Get order by ID' })
-  @ApiParam({ name: 'id', description: 'Order ID' })
+  @ApiParam({
+    name: 'id',
+    description:
+      "MongoDB ObjectId of the order. Someone else's order is reported as not found.",
+  })
   @Get(':id')
   async getOrderById(
     @Param('id') id: string,

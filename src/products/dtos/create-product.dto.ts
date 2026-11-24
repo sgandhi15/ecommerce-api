@@ -3,7 +3,6 @@ import { IsNotEmpty, IsString, IsNumber, IsPositive } from 'class-validator';
 
 export class CreateProductDto {
   @ApiProperty({
-    description: 'The name of the product',
     example: 'Product 1',
   })
   @IsString()
@@ -11,7 +10,6 @@ export class CreateProductDto {
   name: string;
 
   @ApiProperty({
-    description: 'The description of the product',
     example: 'Product 1 description',
   })
   @IsString()
@@ -19,7 +17,6 @@ export class CreateProductDto {
   description: string;
 
   @ApiProperty({
-    description: 'The price of the product',
     example: 100,
   })
   @IsNumber()
@@ -27,7 +24,8 @@ export class CreateProductDto {
   price: number;
 
   @ApiProperty({
-    description: 'The stock of the product',
+    description:
+      'Units available. Adding more than this to a cart, or ordering it, is refused.',
     example: 100,
   })
   @IsNumber()
@@ -36,7 +34,6 @@ export class CreateProductDto {
   stock: number;
 
   @ApiProperty({
-    description: 'The image of the product',
     example: 'Product 1 image',
   })
   @IsString()

@@ -13,7 +13,6 @@ import {
 
 export class CreateUserDto {
   @ApiProperty({
-    description: 'The name of the user',
     minLength: 3,
     maxLength: 20,
   })
@@ -24,7 +23,8 @@ export class CreateUserDto {
   name: string;
 
   @ApiProperty({
-    description: 'The email of the user',
+    description:
+      'Must not belong to another user (409 Conflict otherwise). Used to log in.',
     format: 'email',
   })
   @IsEmail()
@@ -32,7 +32,8 @@ export class CreateUserDto {
   email: string;
 
   @ApiProperty({
-    description: 'The password of the user',
+    description:
+      'Needs an uppercase letter, a lowercase letter, a digit and one of @$!%*?&. Stored as a bcrypt hash.',
     minLength: 8,
     maxLength: 20,
     format: 'password',
@@ -51,7 +52,7 @@ export class CreateUserDto {
   password: string;
 
   @ApiProperty({
-    description: 'The role of the user',
+    description: 'Admins can create, update and delete products.',
     enum: UserRole,
     default: UserRole.USER,
     required: false,

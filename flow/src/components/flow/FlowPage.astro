@@ -1,0 +1,39 @@
+---
+/* One operation's flow page (the default one is the site's index). */
+import Shell from '../../layouts/Shell.astro';
+import Sidebar from '../Sidebar.astro';
+import ScreenNotice from './ScreenNotice.astro';
+import FlowPlayer from './FlowPlayer.svelte';
+import { forPlayer, scenarioGroups, type Scenario } from '../../lib/scenarios';
+import { flowUrl } from '../../lib/urls';
+import '../../styles/flow.css';
+
+interface Props {
+  scenario: Scenario;
+}
+
+const { scenario } = Astro.props;
+const groups = scenarioGroups().map(([label, items]) => ({
+  label,
+  items: items.map((item) => ({
+    key: item.id,
+    label: item.name,
+    method: item.method,
+    hint: item.path,
+    href: flowUrl(item.id),
+  })),
+}));
+---
+
+<Shell
+  title={`${scenario.name} — Request flow — Ecommerce API`}
+  heading="How a request moves through the Ecommerce API"
+  description={`${scenario.method} ${scenario.path}: ${scenario.summary}`}
+  page="flow"
+  current={scenario.id}
+  fit
+>
+  <ScreenNotice slot="notice" />
+  <Sidebar slot="sidebar" groups={groups} current={scenario.id} autoplay />
+  <FlowPlayer client:load scenario={forPlayer(scenario)} />
+</Shell>

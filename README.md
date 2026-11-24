@@ -15,25 +15,35 @@
 3. run `docker compose up -d` to start the containers
 4. Navigate to `http://localhost:8081` to access the mongo express admin panel
 5. Navigate to `http://localhost:3000/api` to access the swagger documentation
+6. Navigate to `http://localhost:3000/flow` to watch how a request moves through the system
 
-## Things I did
+## Request flow visualizer
 
-1. Used mongodb as the database
-   - used mongoose as the odm
-2. simple git workflow
-   - used branches by feature like `feature/auth`, `feature/docker`
-3. Wrote 2 e2e tests
-   - user auth flow e2e test
-   - order creation flow e2e test
-4. Project specifications
-   1. Dockerized the app
-   2. Docker-compose file
-   3. Environment variables
-   4. Swagger documentation
-   5. Auth and User module
-   6. Carts module
-   7. Products module
-   8. Orders module
+`flow/` is a small static site that explains the API without needing it to run. The API serves the built pages at `http://localhost:3000/flow`.
+
+- **Request flow** (`/flow/`, one page per operation such as `/flow/login/`): an animated diagram of the system. Pick any of the API's 24 operations and watch the request travel through the AuthGuard, the ValidationPipe, the modules, the event bus and MongoDB, with an explanation of each step. The "What if…" options show how each operation fails. Space plays and pauses; the arrow keys step back and forth.
+- **API reference** (`/flow/reference/`): every endpoint with its parameters and request body, generated from the app's Swagger document.
+
+In both, the sidebar lists every endpoint. Press `/` to filter it and use the arrow keys to move through it. Moving between pages does not reload the page: the header and sidebar stay put and the content cross-fades. Below 900px wide the request flow shows a short notice instead of the diagram, with a link to the reference (which works on any screen) and a "Continue anyway" button.
+
+### Working on it
+
+```bash
+pnpm --dir flow install   # once
+pnpm dev:flow             # live-reloading dev server: http://localhost:4321/flow/
+pnpm build:flow           # type-check and build into public/flow (what the API serves)
+pnpm test:flow            # Playwright tests against the built site (uses your installed Google Chrome)
+```
+
+`public/flow` is build output and is not committed. Run `pnpm build:flow` once before opening `/flow` from `pnpm start:dev`. The Docker image builds the site itself.
+
+How it is put together:
+
+- It's built with [Astro](https://astro.build). Every page is static HTML generated at build time, including the diagram and the whole reference. The only JavaScript is the flow player, a [Svelte](https://svelte.dev) component in `flow/src/components/flow/`, plus a few small scripts for the sidebar and tabs.
+- `flow/src/layouts/Shell.astro` is the page frame (header, tabs, sidebar, content) that every page shares, so the frame is identical on every page. Spacing and colours are design tokens in `flow/src/styles/tokens.css`. Fitting the flow page to the window is plain CSS (see the top of `flow/src/styles/flow.css`); nothing measures the window in JavaScript.
+- The flows are data in `flow/src/data/scenarios.js`. When you add an endpoint, add its flow there too.
+- The reference reads `flow/src/data/openapi.json`, a saved copy of the Swagger document. After changing the API, start the app and run `pnpm docs:openapi`, then `pnpm build:flow`.
+- `flow/tests/` checks that the layout fits the window and stays still while a flow plays, at ten common window sizes. It also checks navigation (no reloads, tabs, links, the back button, small screens) and playback.
 
 ---
 

@@ -1,0 +1,69 @@
+/*
+ * Design tokens: every colour and every piece of page-frame spacing comes
+ * from here, so both pages share them by construction.
+ *
+ * Frame spacing scales smoothly with the window's height (clamp + vh)
+ * instead of switching at breakpoints: a short laptop window gets a tighter
+ * frame, a tall monitor a roomier one, and both pages always match.
+ */
+:root {
+  color-scheme: light;
+
+  --bg: #f4f5f7;
+  --panel: #ffffff;
+  --inset: #f1f3f6;
+  --ink: #161a21;
+  --muted: #5d6675;
+  --line: #dfe3ea;
+  --node: #ffffff;
+  --node-stroke: #b9c1cd;
+  --edge: #c9d0da;
+  --accent: #2f5bea;
+
+  /* what is travelling: one colour per kind of packet */
+  --req: #2f5bea;
+  --res: #12855a;
+  --evt: #8b3fd9;
+  --db: #b25e06;
+  --err: #cf2e2e;
+  --on-kind: #ffffff;
+
+  /* where the request has already been */
+  --trail: color-mix(in srgb, var(--accent) 50%, var(--edge));
+
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* ---- page frame ---- */
+  --page-max: 1560px;
+  --gutter: 24px; /* page edge to content */
+  --frame-y: clamp(12px, 2.4vh, 24px); /* above / below the header, page bottom */
+  --gap: clamp(16px, 2.6vh, 24px); /* between sidebar, panels */
+  --sidebar-w: 248px;
+
+  /* ---- panels ---- */
+  --radius: 12px;
+  --radius-sm: 8px;
+  --panel-pad-x: 24px;
+  --panel-pad-y: clamp(14px, 2.2vh, 20px);
+  --stack: clamp(10px, 2vh, 20px); /* between blocks inside a panel */
+
+  /* ---- motion ---- */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --fast: 150ms;
+  --medium: 260ms;
+}
+
+@media (max-width: 899px) {
+  :root {
+    --gutter: 16px;
+    --panel-pad-x: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --fast: 0ms;
+    --medium: 0ms;
+  }
+}
