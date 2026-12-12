@@ -9,9 +9,12 @@ import svelte from '@astrojs/svelte';
  */
 const base = process.env.FLOW_BASE ?? '/flow';
 const outDir = process.env.FLOW_OUT_DIR ?? '../public/flow';
+// The public origin, when there is one: link previews need absolute URLs.
+const site = process.env.FLOW_SITE || undefined;
 
 export default defineConfig({
   base,
+  site,
   trailingSlash: 'always',
   outDir,
   integrations: [svelte()],

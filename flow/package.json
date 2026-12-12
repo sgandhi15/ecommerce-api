@@ -9,8 +9,9 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "test": "playwright test",
-    "build:cf": "rm -rf dist-cf && FLOW_BASE=/ecommerce-api FLOW_OUT_DIR=dist-cf/ecommerce-api astro build",
-    "deploy:cf": "pnpm build:cf && wrangler deploy"
+    "build:cf": "rm -rf dist-cf && FLOW_BASE=/ecommerce-api FLOW_OUT_DIR=dist-cf/ecommerce-api FLOW_SITE=https://sarthak.page astro build && rm -rf dist-cf/ecommerce-api/og-image && cp cloudflare/_headers dist-cf/_headers",
+    "deploy:cf": "pnpm build:cf && wrangler deploy",
+    "og": "node scripts/og-image.mjs"
   },
   "dependencies": {
     "@astrojs/svelte": "9.1.6",

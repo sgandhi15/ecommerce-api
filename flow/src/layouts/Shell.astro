@@ -10,6 +10,7 @@
  */
 import { ClientRouter } from 'astro:transitions';
 import Tabs from '../components/Tabs.astro';
+import { url } from '../lib/urls';
 import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/shell.css';
@@ -28,6 +29,14 @@ interface Props {
 }
 
 const { title, heading, description, page, current, fit = false } = Astro.props;
+
+// Link previews (Open Graph / Twitter cards) need absolute URLs, so they are
+// only added when the build knows its public origin (FLOW_SITE, set for the
+// Cloudflare build).
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : null;
+const previewImage = Astro.site ? new URL(url('og.png'), Astro.site).href : null;
+// Cloudflare Web Analytics: on when the build is given a site token.
+const analyticsToken = process.env.FLOW_ANALYTICS_TOKEN || undefined;
 ---
 
 <!doctype html>
@@ -37,7 +46,40 @@ const { title, heading, description, page, current, fit = false } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <title>{title}</title>
-    <link rel="icon" href={`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}favicon.svg`} type="image/svg+xml" />
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    {
+      canonical && previewImage && (
+        <>
+          <link rel="canonical" href={canonical} />
+          <meta property="og:type" content="website" />
+          <meta property="og:site_name" content="Ecommerce API" />
+          <meta property="og:title" content={title} />
+          <meta property="og:description" content={description} />
+          <meta property="og:url" content={canonical} />
+          <meta property="og:image" content={previewImage} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta
+            property="og:image:alt"
+            content="Diagram of a request travelling from the client through the AuthGuard and ValidationPipe to the Orders module"
+          />
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:title" content={title} />
+          <meta name="twitter:description" content={description} />
+          <meta name="twitter:image" content={previewImage} />
+        </>
+      )
+    }
+    {
+      analyticsToken && (
+        <script
+          is:inline
+          defer
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon={JSON.stringify({ token: analyticsToken, spa: true })}
+        />
+      )
+    }
     <ClientRouter />
     <script is:inline>
       // Small screens get a notice instead of the flow diagram (flow.css);
@@ -66,7 +108,10 @@ const { title, heading, description, page, current, fit = false } = Astro.props;
           const link = event.target.closest('a[data-autoplay]');
           if (link) {
             try {
-              sessionStorage.setItem('flow:autoplay', new URL(link.href).pathname);
+              sessionStorage.setItem(
+                'flow:autoplay',
+                JSON.stringify({ path: new URL(link.href).pathname, at: Date.now() }),
+              );
             } catch {}
           }
           const control = event.target.closest('.stage:not([data-ready]) [data-early]');
