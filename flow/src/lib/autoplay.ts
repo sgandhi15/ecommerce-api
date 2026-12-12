@@ -21,12 +21,26 @@ declare global {
   }
 }
 
-/** Whether this page was opened by an autoplay link (asks only once). */
+/** How long an autoplay link's note waits for its page to start. */
+const AUTOPLAY_WINDOW = 10_000;
+
+/**
+ * Whether this page was opened by an autoplay link (asks only once).
+ *
+ * Only the page the note is for consumes it: the page you are leaving may
+ * finish loading after the click and must not swallow the note meant for the
+ * next one. A note that was never picked up expires.
+ */
 export function takeAutoplay(): boolean {
   try {
-    const path = sessionStorage.getItem(AUTOPLAY_KEY);
-    sessionStorage.removeItem(AUTOPLAY_KEY);
-    return path === location.pathname;
+    const note = JSON.parse(sessionStorage.getItem(AUTOPLAY_KEY) ?? 'null') as {
+      path: string;
+      at: number;
+    } | null;
+    if (!note) return false;
+    const fresh = Date.now() - note.at < AUTOPLAY_WINDOW;
+    if (note.path === location.pathname || !fresh) sessionStorage.removeItem(AUTOPLAY_KEY);
+    return fresh && note.path === location.pathname;
   } catch {
     return false;
   }

@@ -129,3 +129,31 @@ test.describe('clicks before the scripts have loaded', () => {
     await expect(page.locator('.play')).toHaveText('Pause', { timeout: 10_000 });
   });
 });
+
+test('a sidebar click while the current page is still loading autoplays the next one', async ({ page }) => {
+  // The page you leave finishes loading its player after the click but
+  // before the next page has arrived: it must not take the autoplay note.
+  let slowNext = false;
+  await page.route(
+    (url) => /\/_astro\/(client|FlowPlayer)\.[\w-]+\.js$/.test(url.pathname),
+    async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      await route.continue();
+    },
+  );
+  await page.route(
+    (url) => url.pathname.endsWith('/login/'),
+    async (route) => {
+      if (slowNext) await new Promise((resolve) => setTimeout(resolve, 1500));
+      await route.continue();
+    },
+  );
+  await page.goto('');
+  await expect(page.locator('.stage[data-ready]')).toHaveCount(0);
+  slowNext = true;
+  await page.locator('.sidebar').getByRole('link', { name: /Log in/ }).click();
+  await expect(page.locator('.stage[data-ready]')).toHaveCount(1); // the old page is ready first
+  await expect(page).toHaveURL(at('login/'), { timeout: 10_000 });
+  await expect(page.locator('.endpoint code')).toHaveText('/auth/login');
+  await expect(page.locator('.play')).toHaveText('Pause', { timeout: 10_000 });
+});
