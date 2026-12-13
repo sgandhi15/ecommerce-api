@@ -10,8 +10,8 @@
     "directory": "./dist-cf",
     // /ecommerce-api/login -> /ecommerce-api/login/
     "html_handling": "auto-trailing-slash",
-    // unknown pages get /ecommerce-api/404.html
-    "not_found_handling": "404-page",
+    // one page: any unknown path shows it
+    "not_found_handling": "single-page-application",
   },
   "routes": [
     { "pattern": "sarthak.page/ecommerce-api", "zone_name": "sarthak.page" },

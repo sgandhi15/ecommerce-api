@@ -9,12 +9,13 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "test": "playwright test",
-    "build:cf": "rm -rf dist-cf && FLOW_BASE=/ecommerce-api FLOW_OUT_DIR=dist-cf/ecommerce-api FLOW_SITE=https://sarthak.page astro build && rm -rf dist-cf/ecommerce-api/og-image && cp cloudflare/_headers dist-cf/_headers",
-    "deploy:cf": "pnpm build:cf && wrangler deploy",
-    "og": "node scripts/og-image.mjs"
+    "build:cf": "rm -rf dist-cf && FLOW_BASE=/ecommerce-api FLOW_OUT_DIR=dist-cf/ecommerce-api FLOW_SITE=https://sarthak.page astro build && cp cloudflare/_headers dist-cf/_headers",
+    "deploy:cf": "pnpm build:cf && wrangler deploy"
   },
   "dependencies": {
     "@astrojs/svelte": "9.1.6",
+    "@ui-sdk/core": "0.1.0-beta.25",
+    "@ui-sdk/svelte": "0.1.0-beta.25",
     "astro": "7.4.13",
     "svelte": "5.59.1",
     "typescript": "^5.9.3"
