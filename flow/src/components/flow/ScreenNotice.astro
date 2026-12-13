@@ -49,6 +49,8 @@ import { url } from '../../lib/urls';
   document.addEventListener('click', (event) => {
     if (!(event.target as Element).closest('[data-continue]')) return;
     document.documentElement.dataset.smallScreen = 'accepted';
+    // the focused button has just disappeared: carry focus on to the player
+    document.querySelector<HTMLElement>('.stage .play')?.focus({ preventScroll: true });
     try {
       sessionStorage.setItem('flow:small-screen-ok', '1');
     } catch {

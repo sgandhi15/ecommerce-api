@@ -54,4 +54,17 @@ const tabs: { id: Page; label: string; href: string }[] = [
       // storage unavailable: the tab keeps its default link
     }
   });
+
+  // The header is swapped with the page, taking the focused tab with it:
+  // a tab chosen from the keyboard keeps focus on the new page.
+  let focusedTab: string | undefined;
+  document.addEventListener('astro:before-swap', () => {
+    focusedTab = document.activeElement?.closest<HTMLElement>('.tab')?.dataset.tab;
+  });
+  document.addEventListener('astro:after-swap', () => {
+    if (focusedTab) {
+      document.querySelector<HTMLElement>(`.tab[data-tab="${focusedTab}"]`)?.focus({ preventScroll: true });
+    }
+    focusedTab = undefined;
+  });
 </script>
