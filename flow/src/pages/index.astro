@@ -1,0 +1,38 @@
+---
+import '../styles/app.css';
+import font from '../assets/fonts/openmono-regular-latin.woff2?url';
+import App from '../components/App.svelte';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How a request moves through the Ecommerce API</title>
+    <meta
+      name="description"
+      content="An animated walk through a NestJS e-commerce API: follow each endpoint's request through guards, pipes, services, events and MongoDB, and see what happens when it fails."
+    />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      try {
+        if (sessionStorage.getItem('flow-wide')) document.documentElement.dataset.wide = '';
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div class="narrow" role="note">
+      <p>This demo needs a wider screen (900px or more).</p>
+      <button
+        type="button"
+        onclick="try{sessionStorage.setItem('flow-wide','1')}catch{}document.documentElement.dataset.wide=''"
+        >Show anyway</button
+      >
+    </div>
+    <App client:load />
+  </body>
+</html>
