@@ -29,8 +29,9 @@ test.describe('desktop', () => {
     await page.goto('');
     await page.waitForLoadState('networkidle');
     const requests: string[] = [];
-    // (Chrome re-checks the favicon on a hash navigation; that's not the page)
-    page.on('request', (r) => !r.url().endsWith('favicon.svg') && requests.push(r.url()));
+    // Not the page's own: Chrome re-checks the favicon on a hash navigation,
+    // and on the live site Cloudflare's injected analytics beacon (/cdn-cgi/).
+    page.on('request', (r) => !/favicon\.svg$|\/cdn-cgi\//.test(r.url()) && requests.push(r.url()));
 
     await page.getByRole('link', { name: /Log in/ }).click();
     await expect(heading(page)).toHaveText('POST /auth/login');
