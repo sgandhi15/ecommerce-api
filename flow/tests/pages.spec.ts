@@ -60,8 +60,9 @@ test('the 404 page', async ({ page }) => {
   await expect(page).toHaveTitle('Page not found — Ecommerce API');
   await expect(page.locator('h1')).toHaveText('There is no page here');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
-  // only the page's own 404 is an error
-  expect(errors.filter((e) => !/no-such-page/.test(e) && !/404 \(Not Found\)/.test(e))).toEqual([]);
+  // only the page's own 404 is an error (over HTTP/2 the console logs it as
+  // "404 ()", since there is no status text)
+  expect(errors.filter((e) => !/no-such-page/.test(e) && !/status of 404 \((Not Found)?\)/.test(e))).toEqual([]);
 
   await page.getByRole('link', { name: 'API reference →' }).click();
   await expect(page).toHaveURL(at('reference/'));
