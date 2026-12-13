@@ -24,6 +24,8 @@
 }
 
 .endpoint-card {
+  /* the body grid below follows the card's width, not the window's */
+  container: card / inline-size;
   scroll-margin-top: var(--frame-y);
   transition:
     border-color var(--fast),
@@ -134,8 +136,27 @@ td code {
   font-weight: 600;
 }
 
-@media (max-width: 760px) {
+/* Field names are set in one line (monospace, so they run wide): below this
+   the table and the example stack instead of squeezing the table into a
+   sideways scroll. */
+@container card (max-width: 880px) {
   .body-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container card (max-width: 520px) {
+  th:not(:last-child),
+  td:not(:last-child) {
+    padding-right: 16px;
+  }
+
+  /* a narrow card lets every column wrap, long names and types included */
+  td:not(:last-child) {
+    white-space: normal;
+  }
+
+  td {
+    overflow-wrap: anywhere;
   }
 }

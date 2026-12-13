@@ -300,23 +300,24 @@
 
 .bus-rail {
   fill: none;
-  stroke: color-mix(in srgb, var(--evt) 38%, var(--inset));
+  /* at least 3:1 on --inset when idle; full --evt when carrying an event */
+  stroke: color-mix(in srgb, var(--evt) 72%, var(--inset));
   stroke-width: 6;
   stroke-linecap: round;
   transition: stroke 0.25s;
 }
 
 .bus-tap {
-  fill: color-mix(in srgb, var(--evt) 70%, var(--inset));
+  fill: var(--evt);
   transition: fill 0.25s;
 }
 
 .bus[data-active] .bus-rail {
-  stroke: color-mix(in srgb, var(--evt) 60%, var(--inset));
+  stroke: var(--evt);
 }
 
 .bus[data-active] .bus-tap {
-  fill: var(--evt);
+  fill: color-mix(in srgb, var(--evt) 65%, var(--ink));
 }
 
 .diagram .bus-name {
@@ -356,8 +357,30 @@
   }
 }
 
+/* No pulsing, throbbing or marching for readers who asked for less motion:
+   a working node simply holds its working look. */
+@media (prefers-reduced-motion: reduce) {
+  .node[data-hit] .shape,
+  .trace[data-live] {
+    animation: none;
+  }
+
+  .node[data-working] .shape {
+    animation-duration: 0s;
+    animation-iteration-count: 1;
+    animation-fill-mode: forwards;
+  }
+
+  .node .shape,
+  .node .shape-rim,
+  .bus-rail,
+  .bus-tap {
+    transition: none;
+  }
+}
+
 .packet {
-  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.3));
+  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--ink) 30%, transparent));
 }
 
 .packet rect {
@@ -615,7 +638,7 @@
 
 .notice-art .art-bus {
   fill: none;
-  stroke: color-mix(in srgb, var(--evt) 55%, var(--inset));
+  stroke: color-mix(in srgb, var(--evt) 72%, var(--inset));
   stroke-width: 3;
   stroke-linecap: round;
 }
