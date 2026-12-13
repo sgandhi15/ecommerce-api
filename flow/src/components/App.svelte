@@ -3,7 +3,7 @@
   import type { Flow } from '../lib/types';
   import { flows, DEFAULT_FLOW } from '../data/flows';
   import { tall, wide } from '../lib/diagram';
-  import { nn, statusText } from '../lib/http';
+  import { statusText } from '../lib/http';
   import Sidebar from './Sidebar.svelte';
   import Outcomes from './Outcomes.svelte';
   import Stage from './Stage.svelte';
@@ -20,7 +20,6 @@
   let progress = $state(0);
   const outcome = $derived(flow.outcomes.find((o) => o.id === outcomeId) ?? flow.outcomes[0]);
   const last = $derived(outcome.steps.length - 1);
-  const sheetNo = $derived(flows.findIndex((f) => f.id === flow.id) + 1);
 
   // Below 1024px the diagram turns portrait and shows only this endpoint's
   // slice of the system. The server renders the wide one; on a phone the
@@ -142,8 +141,7 @@
 
 <div class="app" data-ready={ready || undefined}>
   <header class="top">
-    <h1>Ecommerce API <span>/ request flow</span></h1>
-    <p class="sheet-no" aria-hidden="true">Sheet {nn(sheetNo)} / {nn(flows.length)}</p>
+    <h1>Ecommerce API</h1>
   </header>
 
   <div class="side-wrap">

@@ -80,7 +80,6 @@ button {
 
 /* caps labels: the smallest text on the page, always letter-spaced */
 .group-label,
-.sheet-no,
 .callout,
 .titleblock dt,
 .sheet-head p {
@@ -133,10 +132,6 @@ h1 {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   white-space: nowrap;
-}
-
-h1 span {
-  color: var(--muted);
 }
 
 /* ---- sidebar ---- */
@@ -349,7 +344,7 @@ h2 .m {
 }
 
 .caption {
-  min-height: 8.4em; /* steady: the player below doesn't jump between steps */
+  min-height: 97px; /* one line of text: steady, so the player doesn't jump */
   padding: 12px 16px 14px;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -869,8 +864,3 @@ h3 {
   }
 }
 
-@media (max-width: 419px) {
-  .sheet-no {
-    display: none;
-  }
-}
