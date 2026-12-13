@@ -17,15 +17,19 @@
     progress = $bindable(0),
   }: { flow: Flow; outcome: Outcome; layout: Layout; step: number; playing: boolean; progress?: number } = $props();
 
-  const SPEED = 0.7; // units per ms
-  const MIN = 300, MAX = 1000; // ms per packet journey
-  const STAGGER = 120; // between packets of one beat
-  const GAP = 90; // between beats
-  const LINGER = 140; // a packet rests at its target before fading
-  const FADE = 160;
-  const BUDGET = 1600; // long steps are sped up to fit
-  const WORK = 650; // a step with no packets
-  const HOLD = 700; // pause before auto-advancing
+  // Pacing: slow enough to follow one packet with your eyes. A step with
+  // several beats takes as long as it needs; nothing is sped up to fit.
+  const SPEED = 0.32; // units per ms
+  const MIN = 750, MAX = 1900; // ms per packet journey
+  const STAGGER = 320; // between packets of one beat
+  const LINGER = 450; // a packet rests at its target before fading
+  const FADE = 220;
+  const GAP = 120; // after a beat has faded, before the next one starts
+  const WORK = 1300; // a step with no packets
+  const HOLD = 1600; // pause on a finished step before auto-advancing
+
+  /** Ease in and out, so a packet's start and arrival are easy to see. */
+  const ease = (k: number) => (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2);
 
   /* ---- node / edge states ---- */
   function touch(s: Step | undefined, set: Set<string>) {
@@ -90,13 +94,10 @@
         items.push({ label: p.label, kind: p.kind, w: p.label.length * PF * 0.6 + 34, x, y, o: 0 });
       });
       for (const p of plan.slice(first)) p.gone = end + LINGER;
-      t = end + GAP;
+      // beats play one after another: the next starts once this one has gone
+      t = end + LINGER + FADE + GAP;
     }
-    let total = plan.length ? Math.max(...plan.map((p) => p.gone)) : 0;
-    // Squeeze steps with many beats into the budget (keeps them brisk).
-    const k = total > BUDGET ? BUDGET / total : 1;
-    for (const p of plan) (p.start *= k), (p.end *= k), (p.gone *= k);
-    total = plan.length ? total * k + FADE : WORK;
+    const total = plan.length ? Math.max(...plan.map((p) => p.gone)) + FADE : WORK;
 
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const placed: Live[] = [];
@@ -123,7 +124,7 @@
       const t = now - t0;
       plan.forEach((p, i) => {
         const it = live[i];
-        const k = Math.min(1, Math.max(0, (t - p.start) / (p.end - p.start)));
+        const k = ease(Math.min(1, Math.max(0, (t - p.start) / (p.end - p.start))));
         [it.x, it.y] = pointAt(p.tr, k * p.tr.len);
         it.o = t < p.start ? 0 : t < p.gone ? 1 : Math.max(0, 1 - (t - p.gone) / FADE);
       });

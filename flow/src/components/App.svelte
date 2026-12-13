@@ -163,7 +163,7 @@
       </button>
       <div class="endpoint">
         <h2><span class="m" data-m={flow.method}>{flow.method}</span> {flow.path}</h2>
-        <p class="nm">{flow.name} · {flow.guarded ? 'JWT required' : 'public'}</p>
+        <p class="nm">{flow.name} · {flow.guarded ? 'AuthGuard, JWT required' : 'public, no guard'}</p>
       </div>
       <Outcomes outcomes={flow.outcomes} value={outcome.id} onselect={(id) => show(flow, id, true)} />
     </div>
@@ -179,11 +179,8 @@
         <Controls {step} count={outcome.steps.length} {playing} {progress} {go} {toggle} />
       </div>
       <dl class="titleblock">
-        <div><dt>Endpoint</dt><dd>{flow.method} {flow.path}</dd></div>
-        <div><dt>Guard</dt><dd>{flow.guarded ? 'AuthGuard · JWT' : 'none (public)'}</dd></div>
         <div><dt>Outcome</dt><dd>{statusText(outcome.status)}</dd></div>
-        <div><dt>Module</dt><dd>{flow.module}</dd></div>
-        <div class="wide"><dt>Legend</dt><dd>{@render legend()}</dd></div>
+        <div><dt>Legend</dt><dd>{@render legend()}</dd></div>
       </dl>
     </div>
   </main>

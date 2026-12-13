@@ -180,7 +180,7 @@ h1 span {
 
 .row[aria-current] {
   background: var(--accent-tint);
-  box-shadow: inset 2px 0 0 var(--accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent);
   font-weight: 500;
 }
 
@@ -353,8 +353,7 @@ h2 .m {
   padding: 12px 16px 14px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-left: 3px solid var(--accent);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  border-radius: var(--radius-sm);
   touch-action: pan-y;
 }
 
@@ -366,12 +365,8 @@ h2 .m {
 }
 
 .status {
-  padding: 1px 8px;
-  border: 1px solid currentColor;
-  border-radius: 999px;
   font: 600 12px / 1.4 var(--mono);
-  letter-spacing: 0.02em;
-  text-transform: none;
+  letter-spacing: 0.04em;
   color: var(--err);
 }
 
@@ -502,8 +497,6 @@ h3 {
 
 /* the drawing's title block */
 .titleblock {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
   border: 1px solid var(--edge);
   background: var(--bg);
 }
@@ -511,21 +504,10 @@ h3 {
 .titleblock > div {
   min-width: 0;
   padding: 8px 12px;
+}
+
+.titleblock > div + div {
   border-top: 1px solid var(--line);
-  border-left: 1px solid var(--line);
-}
-
-.titleblock > div:nth-child(-n + 2) {
-  border-top: 0;
-}
-
-.titleblock > div:nth-child(odd) {
-  border-left: 0;
-}
-
-.titleblock > .wide {
-  grid-column: 1 / -1;
-  border-left: 0;
 }
 
 .titleblock dd {
@@ -841,10 +823,9 @@ h3 {
 
   .caption {
     min-height: 0;
-    padding: 0 0 0 12px;
+    padding: 0;
     background: none;
     border: 0;
-    border-left: 3px solid var(--accent);
     border-radius: 0;
   }
 

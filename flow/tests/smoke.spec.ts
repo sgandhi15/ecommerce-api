@@ -21,7 +21,7 @@ test.describe('desktop', () => {
     await expect(heading(page)).toHaveText('POST /orders');
     await expect(stage(page)).toHaveAttribute('data-layout', 'wide');
     await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
-    await expect(stage(page)).toHaveAttribute('data-step', '1', { timeout: 6000 });
+    await expect(stage(page)).toHaveAttribute('data-step', '1', { timeout: 10000 });
     expect(errors).toEqual([]);
   });
 
