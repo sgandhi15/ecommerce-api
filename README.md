@@ -19,12 +19,15 @@
 
 ## Request flow visualizer
 
-`flow/` is a small static site that explains the API without needing it to run. The API serves the built pages at `http://localhost:3000/flow`.
+`flow/` is a small static site that explains the API without needing it to run. The API serves the built page at `http://localhost:3000/flow`.
 
-- **Request flow** (`/flow/`, one page per operation such as `/flow/login/`): an animated diagram of the system. Pick any of the API's 24 operations and watch the request travel through the AuthGuard, the ValidationPipe, the modules, the event bus and MongoDB, with an explanation of each step. The "What if…" options show how each operation fails. Space plays and pauses; the arrow keys step back and forth.
-- **API reference** (`/flow/reference/`): every endpoint with its parameters and request body, generated from the app's Swagger document.
+It is one page: an animated diagram of the system, drawn like a technical drawing (dark, dark-only). Pick any of the API's 24 operations and watch the request travel through the AuthGuard, the ValidationPipe, the modules, the event bus and MongoDB, with an explanation of each step. The outcome buttons show how each operation fails, with its status code. Every operation and outcome has its own link (`#login`, `#login/<outcome>`), and switching is instant, with no network.
 
-In both, the sidebar lists every endpoint. Press `/` to filter it and use the arrow keys to move through it. Moving between pages does not reload the page: the header and sidebar stay put and the content cross-fades. Below 900px wide the request flow shows a short notice instead of the diagram, with a link to the reference (which works on any screen) and a "Continue anyway" button.
+The player is one button (play, pause, and replay at the end) and a track with a segment per step: click a segment to jump to it. Space plays and pauses, and the arrow keys step back and forth.
+
+- **1280px and wider:** the endpoint sidebar, the diagram and a title block with the legend.
+- **1024–1279px:** the sidebar becomes an endpoint picker that opens a drawer.
+- **Below 1024px (phones, tablets upright):** the diagram turns portrait and shows only the modules and collections the chosen operation touches. The explanation and the player are docked at the bottom, and you can swipe the explanation to step.
 
 ### Working on it
 

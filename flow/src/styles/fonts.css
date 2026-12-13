@@ -1,79 +1,18 @@
 /*
- * OpenMono (https://github.com/anomalyco/openmono, SIL OFL 1.1; licence in
- * src/assets/fonts/OpenMono-OFL.txt), the one typeface of the site.
+ * The three typefaces, self-hosted from @fontsource (SIL OFL 1.1): Latin
+ * subset, only the weights the page uses. Vite hashes the woff2 files into
+ * _astro/, which is cached for good, and nothing is loaded from a font CDN.
+ * A face is only downloaded once text uses it; Plex Sans 400 is preloaded
+ * by index.astro.
  *
- * The files are subsets of the upstream woff2: Latin, punctuation, arrows and
- * box/geometric shapes, with only the kern/liga/calt features (about 31 KB
- * each instead of 210 KB). Re-make them with pyftsubset if a glyph is missing.
- * Vite hashes them into _astro/, which is cached for good. A face is only
- * downloaded once text uses it; Regular is preloaded by Shell.astro. There is
- * no italic file: the one italic label is slanted from Regular by the browser.
+ *   IBM Plex Sans   400 500 600  prose, UI, sidebar names
+ *   IBM Plex Mono   400 500 600  methods, paths, code, caps labels, diagram
+ *   Space Grotesk   600          the endpoint heading and the sheet title
  */
-@font-face {
-  font-family: 'OpenMono';
-  src: url('../assets/fonts/openmono-regular-latin.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'OpenMono';
-  src: url('../assets/fonts/openmono-semibold-latin.woff2') format('woff2');
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'OpenMono';
-  src: url('../assets/fonts/openmono-bold-latin.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-
-/*
- * Metric-matched local fallbacks (the overrides opencode.ai uses for
- * OpenMono), so text barely moves when the web font swaps in.
- */
-@font-face {
-  font-family: 'OpenMono Menlo';
-  src: local('Menlo Regular'), local('Menlo-Regular'), local('DejaVu Sans Mono');
-  font-weight: 100 500;
-  size-adjust: 99.66%;
-  ascent-override: 96.83%;
-  descent-override: 22.08%;
-  line-gap-override: 6.52%;
-}
-
-@font-face {
-  font-family: 'OpenMono Menlo';
-  src: local('Menlo Bold'), local('DejaVu Sans Mono Bold');
-  font-weight: 600 900;
-  size-adjust: 99.66%;
-  ascent-override: 96.83%;
-  descent-override: 22.08%;
-  line-gap-override: 6.52%;
-}
-
-@font-face {
-  font-family: 'OpenMono Consolas';
-  src: local('Consolas');
-  font-weight: 100 500;
-  size-adjust: 109.13%;
-  ascent-override: 88.43%;
-  descent-override: 26.12%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: 'OpenMono Consolas';
-  src: local('Consolas Bold');
-  font-weight: 600 900;
-  size-adjust: 109.13%;
-  ascent-override: 88.43%;
-  descent-override: 26.12%;
-  line-gap-override: 0%;
-}
+@import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-500.css';
+@import '@fontsource/ibm-plex-sans/latin-600.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource/ibm-plex-mono/latin-500.css';
+@import '@fontsource/ibm-plex-mono/latin-600.css';
+@import '@fontsource/space-grotesk/latin-600.css';

@@ -1,66 +1,66 @@
-/* The typeface, for every page that takes the tokens. */
+/* The typefaces, for every page that takes the tokens. */
 @import './fonts.css';
 
 /*
- * Design tokens: every colour and every piece of page-frame spacing comes
- * from here, so both pages share them by construction.
+ * Design tokens for the Graphite theme: a dark drafting sheet with
+ * bone-white linework and a safety-orange active path. Dark only.
  *
- * Frame spacing scales smoothly with the window's height (clamp + vh)
- * instead of switching at breakpoints: a short laptop window gets a tighter
- * frame, a tall monitor a roomier one, and both pages always match.
+ * Contrast (WCAG 2.2): --ink and --muted are at least 4.5:1 (6:1 for muted)
+ * on --bg, --surface and --raised. --edge, --node and every packet colour
+ * are at least 3:1 on those surfaces: they draw the diagram. --on-accent is
+ * at least 4.5:1 on --accent and on every packet colour. --line is
+ * decorative (borders, dividers) and stays quiet.
+ *
+ * The five packet colours stay apart (OKLab distance above 9) under
+ * protanopia, deuteranopia and tritanopia too, and each packet kind also has
+ * its own shape (Stage.svelte), so colour is never the only cue.
  */
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
-  --bg: #f4f5f7;
-  --panel: #ffffff;
-  --inset: #f1f3f6;
-  --ink: #161a21;
-  /*
-   * Contrast (WCAG 2.2 AA): every text colour below is at least 4.5:1 on
-   * --panel, --bg, --inset and the sidebar's hover tint, and --on-kind is at
-   * least 4.5:1 on every packet colour. --muted also clears 4.5:1 on the
-   * strongest tint a working node pulses to (flow.css, @keyframes working).
-   * --edge, --node-stroke and --field-line are at least 3:1 on --inset,
-   * --panel and --bg: they draw the diagram's wiring and the search field.
-   * --line is decorative (panel and divider borders) and stays light.
-   */
-  --muted: #4f5866;
-  --line: #dfe3ea;
-  --node: #ffffff;
-  --node-stroke: #7b8ca4;
-  --edge: #7b8ca4;
-  --field-line: #7b8ca4;
-  --accent: #2a55e0;
+  --bg: #16181c; /* the sheet */
+  --surface: #1d2025; /* callouts, title block, player, sheets */
+  --raised: #24272d; /* hover, pressed, empty track */
+  --line: #2c3036;
+  --edge: #6f737b; /* wiring, inactive outlines, control borders */
+  --node: #aeb2ba; /* node outlines, finished steps */
+  --ink: #ebe8e2;
+  --muted: #a3a6ad;
+  --accent: #ff8a2a;
+  --on-accent: #16181c;
+  --accent-tint: #2a2118; /* fill of the current node, row and chip */
 
   /* what is travelling: one colour per kind of packet */
-  --req: #2a55e0;
-  --res: #10754f;
-  --evt: #893bd8;
-  --db: #9e5305;
-  --err: #c32b2b;
-  --on-kind: #ffffff;
+  --req: #ff8a2a;
+  --res: #2dd4bf;
+  --evt: #7c9cff;
+  --db: #f2d36b;
+  --err: #ff4f7b;
+  --on-kind: #16181c;
 
-  /* where the request has already been */
-  --trail: color-mix(in srgb, var(--accent) 50%, var(--edge));
+  /* the drafting grid behind the diagram */
+  --grid-minor: rgb(255 255 255 / 0.035);
+  --grid-major: rgb(255 255 255 / 0.075);
 
-  /* One typeface everywhere (fonts.css); --sans is kept as an alias. */
-  --mono: 'OpenMono', 'OpenMono Menlo', 'OpenMono Consolas', ui-monospace, monospace;
-  --sans: var(--mono);
+  /* ---- type: sans for reading, mono for code and labels ---- */
+  --sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --display: 'Space Grotesk', var(--sans);
+  --fs-label: 11px; /* caps labels only, letter-spaced; the floor */
+  --fs-code: 13px;
+  --fs-ui: 14px;
+  --fs-body: 15px;
+  --fs-title: 18px;
+  --fs-display: 26px;
 
   /* ---- page frame ---- */
-  --page-max: 1560px;
-  --gutter: 24px; /* page edge to content */
-  --frame-y: clamp(12px, 2.4vh, 24px); /* above / below the header, page bottom */
-  --gap: clamp(16px, 2.6vh, 24px); /* between sidebar, panels */
-  --sidebar-w: 248px;
-
-  /* ---- panels ---- */
-  --radius: 12px;
-  --radius-sm: 8px;
-  --panel-pad-x: 24px;
-  --panel-pad-y: clamp(14px, 2.2vh, 20px);
-  --stack: clamp(10px, 2vh, 20px); /* between blocks inside a panel */
+  --gutter: 24px;
+  --gap: clamp(12px, 2vh, 20px);
+  --sidebar-w: 244px;
+  --top-h: 52px;
+  --radius: 8px;
+  --radius-sm: 6px;
+  --tap: 44px; /* smallest touch target */
 
   /* ---- motion ---- */
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -70,8 +70,9 @@
 
 @media (max-width: 899px) {
   :root {
-    --gutter: 16px;
-    --panel-pad-x: 18px;
+    --gutter: 12px;
+    --fs-display: 20px;
+    --fs-title: 16px;
   }
 }
 

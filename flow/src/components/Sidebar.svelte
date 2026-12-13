@@ -32,7 +32,8 @@
       <p class="group-label">{g}</p>
       {#each items as f (f.id)}
         <ToolbarLink class="row" href="#{f.id}" aria-current={f.id === current ? 'page' : undefined}>
-          <span class="m" data-m={f.method}>{f.method}</span>{f.name}
+          <span class="m" data-m={f.method}>{f.method === 'DELETE' ? 'DEL' : f.method}</span>
+          <span class="nm">{f.name}</span>
         </ToolbarLink>
       {/each}
     {/each}

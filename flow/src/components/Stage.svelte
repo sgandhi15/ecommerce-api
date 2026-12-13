@@ -6,14 +6,16 @@
    */
   import { untrack } from 'svelte';
   import type { Flow, Outcome, PacketKind, Step } from '../lib/types';
-  import { H, W, boxes, bus, containers, edgeEnds, edgePath, note, pointAt, stores, track, wires } from '../lib/diagram';
+  import { edgeEnds, edgePath, pointAt, track, type Layout } from '../lib/diagram';
 
   let {
     flow,
     outcome,
+    layout: L,
     step = $bindable(0),
     playing = $bindable(false),
-  }: { flow: Flow; outcome: Outcome; step: number; playing: boolean } = $props();
+    progress = $bindable(0),
+  }: { flow: Flow; outcome: Outcome; layout: Layout; step: number; playing: boolean; progress?: number } = $props();
 
   const SPEED = 0.7; // units per ms
   const MIN = 300, MAX = 1000; // ms per packet journey
@@ -56,6 +58,13 @@
     `${flow.method} ${flow.path}, ${outcome.label}: Client → ${flow.guarded ? 'AuthGuard → ' : ''}ValidationPipe → ${flow.module} module, with the event bus and MongoDB collections`,
   );
 
+  // Packet pills: bigger in the wide layout, which is drawn scaled down.
+  const PF = $derived(L.kind === 'wide' ? 15 : 13); // label font size
+  const PH = $derived(L.kind === 'wide' ? 26 : 22); // pill height
+  const LF = $derived(L.kind === 'wide' ? 16 : 12); // caps label font size
+  // a label's backing plate, so wiring never runs through its letters
+  const plate = (text: string) => text.length * LF * 0.73 + 8;
+
   /* ---- playback ---- */
   interface Live { label: string; kind: PacketKind; w: number; x: number; y: number; o: number }
   let live = $state<Live[]>([]);
@@ -72,13 +81,13 @@
       const first = plan.length;
       beat.forEach((p, i) => {
         if (!p.route.length) return;
-        const tr = track(p.route);
+        const tr = track(L, p.route);
         const start = t + i * STAGGER;
         const arrive = start + Math.min(MAX, Math.max(MIN, tr.len / SPEED));
         end = Math.max(end, arrive);
         plan.push({ tr, start, end: arrive, gone: 0 });
         const [x, y] = tr.pts[0];
-        items.push({ label: p.label, kind: p.kind, w: p.label.length * 7.2 + 18, x, y, o: 0 });
+        items.push({ label: p.label, kind: p.kind, w: p.label.length * PF * 0.6 + 34, x, y, o: 0 });
       });
       for (const p of plan.slice(first)) p.gone = end + LINGER;
       t = end + GAP;
@@ -92,18 +101,22 @@
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const placed: Live[] = [];
       items.forEach((it, i) => {
-        let [x, y] = plan[i].tr.pts[plan[i].tr.pts.length - 1];
+        // rest just short of the target, so the pill doesn't cover its label
+        const tr = plan[i].tr;
+        let [x, y] = pointAt(tr, Math.max(0, tr.len - PH / 2 - 8));
         // stack pills that would land on top of each other
-        while (placed.some((q) => Math.abs(q.y - y) < 22 && Math.abs(q.x - x) < (q.w + it.w) / 2)) y += 24;
+        while (placed.some((q) => Math.abs(q.y - y) < PH && Math.abs(q.x - x) < (q.w + it.w) / 2)) y += PH + 2;
         placed.push({ ...it, x, y, o: 1 });
       });
       live = placed;
       doneFor = s;
+      progress = 1;
       return () => (live = []);
     }
 
     live = items;
     busy = true;
+    progress = 0;
     let raf = 0, t0 = -1;
     const frame = (now: number) => {
       if (t0 < 0) t0 = now;
@@ -114,12 +127,14 @@
         [it.x, it.y] = pointAt(p.tr, k * p.tr.len);
         it.o = t < p.start ? 0 : t < p.gone ? 1 : Math.max(0, 1 - (t - p.gone) / FADE);
       });
+      progress = Math.min(1, t / total);
       if (t < total) raf = requestAnimationFrame(frame);
       else {
         raf = 0;
         live = [];
         busy = false;
         doneFor = s;
+        progress = 1;
       }
     };
     raf = requestAnimationFrame(frame);
@@ -130,9 +145,10 @@
     };
   }
 
-  // Re-run whenever the flow, outcome or step changes; cleanup cancels.
+  // Re-run whenever the flow, outcome, step or layout changes; cleanup cancels.
   $effect(() => {
     flow.id;
+    L;
     const s = outcome.steps[step];
     if (s) return untrack(() => run(s));
   });
@@ -149,38 +165,53 @@
   });
 </script>
 
-<svg viewBox="0 0 {W} {H}" role="img" aria-label={label} data-step={step} data-busy={busy || undefined}>
+<svg
+  viewBox="0 0 {L.W} {L.H}"
+  role="img"
+  aria-label={label}
+  data-layout={L.kind}
+  data-step={step}
+  data-busy={busy || undefined}
+>
   <g aria-hidden="true">
-    {#each containers as c (c.title)}
-      <rect class="zone" x={c.x} y={c.y} width={c.w} height={c.h} rx="16" />
-      <text class="zone-title" x={c.x + 20} y={c.y + 28}>{c.title}</text>
+    {#each L.containers as c (c.title)}
+      <rect class="zone" x={c.x} y={c.y} width={c.w} height={c.h} rx="6" />
+      <rect class="plate" x={c.tx - 4} y={c.ty - LF} width={plate(c.title)} height={LF + 5} />
+      <text class="zone-title" x={c.tx} y={c.ty}>{c.title}</text>
     {/each}
 
-    <g class="bus" data-node="bus" data-state={stateOf('bus')}>
-      <text x={bus.label.x} y={bus.label.y}>EVENT BUS</text>
-      <path class="rail" d={bus.rail} />
-      {#each bus.taps as tap (tap.x)}
-        <path class="edge" d={tap.d} />
-        <circle cx={tap.x} cy="328" r="4.5" />
+    {#if L.bus}
+      <g class="bus" data-node="bus" data-state={stateOf('bus')}>
+        <path class="rail" d={L.bus.rail} />
+        {#each L.bus.taps as tap (tap.x)}
+          <path class="edge" d={tap.d} />
+          <circle cx={tap.x} cy={L.bus.y} r="4" />
+        {/each}
+        {#each L.bus.hops as d (d)}<path class="halo" {d} />{/each}
+      </g>
+      {#each busEdges as id (id)}
+        <path class="edge bus-edge" data-edge={id} data-state={stateOf(id)} d={edgePath(L, id)} />
       {/each}
-      {#each bus.hops as d (d)}<path class="halo" {d} />{/each}
-    </g>
-    {#each busEdges as id (id)}
-      <path class="edge bus-edge" data-edge={id} data-state={stateOf(id)} d={edgePath(id)} />
+    {/if}
+    {#if L.bus}
+      <rect class="plate" x={L.bus.label.x - plate('EVENT BUS') + 4} y={L.bus.label.y - LF} width={plate('EVENT BUS')} height={LF + 5} />
+      <text class="bus-label" x={L.bus.label.x} y={L.bus.label.y} data-state={stateOf('bus')}>EVENT BUS</text>
+    {/if}
+    {#each L.wires as id (id)}
+      <path class="edge" class:dashed={id === 'c-p' && L.kind === 'wide'} data-edge={id} data-state={stateOf(id)} d={edgePath(L, id)} />
     {/each}
-    {#each wires as id (id)}
-      <path class="edge" class:dashed={id === 'c-p'} data-edge={id} data-state={stateOf(id)} d={edgePath(id)} />
-    {/each}
-    <text class="note" x={note.x} y={note.y} data-state={stateOf('c-p')}>{note.text}</text>
+    {#if L.note}
+      <text class="note" x={L.note.x} y={L.note.y} data-state={stateOf('c-p')}>{L.note.text}</text>
+    {/if}
 
-    {#each boxes as b (b.id)}
+    {#each L.boxes as b (b.id)}
       <g class="node" data-node={b.id} data-state={stateOf(b.id)}>
-        <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="10" />
-        <text class="label" x={b.x + b.w / 2} y={b.y + b.h / 2 + (b.sub ? -4 : 6)}>{b.label}</text>
-        {#if b.sub}<text class="sub" x={b.x + b.w / 2} y={b.y + b.h / 2 + 16}>{b.sub}</text>{/if}
+        <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="4" />
+        <text class="label" x={b.x + b.w / 2} y={b.y + b.h / 2 + (b.sub ? -3 : 5)}>{b.label}</text>
+        {#if b.sub}<text class="sub" x={b.x + b.w / 2} y={b.y + b.h / 2 + 15}>{b.sub}</text>{/if}
       </g>
     {/each}
-    {#each stores as s (s.id)}
+    {#each L.stores as s (s.id)}
       <g class="node" data-node={s.id} data-state={stateOf(s.id)}>
         <path d={s.body} />
         <path class="rim" d={s.rim} />
@@ -190,8 +221,16 @@
 
     {#each live as p, i (i)}
       <g class="packet" data-kind={p.kind} transform="translate({p.x} {p.y})" opacity={p.o}>
-        <rect x={-p.w / 2} y="-11" width={p.w} height="22" rx="11" />
-        <text y="4">{p.label}</text>
+        <rect x={-p.w / 2} y={-PH / 2} width={p.w} height={PH} rx={PH / 2} />
+        <!-- a shape per kind, so colour is never the only cue -->
+        <g class="mark" transform="translate({-p.w / 2 + 13} 0)">
+          {#if p.kind === 'req'}<circle r="3.5" />
+          {:else if p.kind === 'res'}<path d="M-4 0L3 -4.5V4.5Z" />
+          {:else if p.kind === 'evt'}<path d="M0 -4.5L4.5 0L0 4.5L-4.5 0Z" />
+          {:else if p.kind === 'db'}<rect x="-3.5" y="-4" width="7" height="8" rx="1" />
+          {:else}<path class="x" d="M-3.5 -3.5L3.5 3.5M3.5 -3.5L-3.5 3.5" />{/if}
+        </g>
+        <text x="8" y={PF * 0.34} style:font-size="{PF}px">{p.label}</text>
       </g>
     {/each}
   </g>
@@ -201,19 +240,30 @@
   svg {
     display: block;
     width: 100%;
-    height: auto;
+    height: 100%;
     font-family: var(--mono);
     fill: var(--ink);
   }
   .zone {
-    fill: var(--inset);
+    fill: none;
     stroke: var(--line);
     stroke-width: 1.5;
   }
+  /* labels sit on top of wiring: plates and halos in the sheet's colour */
+  .plate {
+    fill: var(--bg);
+  }
+  .note {
+    paint-order: stroke;
+    stroke: var(--bg);
+    stroke-width: 5px;
+    stroke-linejoin: round;
+  }
   .zone-title {
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
+    fill: var(--muted);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
   }
   .edge {
@@ -227,16 +277,18 @@
   }
   .halo {
     fill: none;
-    stroke: var(--inset);
+    stroke: var(--bg);
     stroke-width: 9;
   }
+  /* where the request has been: bone white; where it is now: orange */
   .edge[data-state='trail'] {
-    stroke: var(--trail);
-    stroke-width: 2.5;
+    stroke: var(--node);
+    stroke-width: 2;
   }
   .edge[data-state='active'] {
     stroke: var(--accent);
     stroke-width: 3;
+    filter: drop-shadow(0 0 4px rgb(255 138 42 / 0.45));
   }
   .bus-edge {
     stroke: none;
@@ -244,38 +296,41 @@
   .bus-edge[data-state='active'],
   .bus-edge[data-state='trail'] {
     stroke: var(--evt);
+    stroke-dasharray: 8 4;
+    filter: none;
   }
   [data-state='skipped'] {
-    opacity: 0.35;
+    opacity: 0.3;
   }
   .note {
     fill: var(--muted);
-    font-size: 12px;
+    font-size: 15px;
     text-anchor: middle;
   }
   .rail {
     fill: none;
-    stroke: color-mix(in srgb, var(--evt) 72%, var(--inset));
-    stroke-width: 6;
+    stroke: color-mix(in srgb, var(--evt) 55%, var(--bg));
+    stroke-width: 4;
     stroke-linecap: round;
+    stroke-dasharray: 10 5;
   }
   .bus circle,
-  .bus text {
+  .bus-label {
     fill: var(--evt);
   }
-  .bus text {
+  .bus-label {
     text-anchor: end;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
   }
   .bus[data-state='active'] .rail {
     stroke: var(--evt);
   }
   .node rect,
   .node path {
-    fill: var(--node);
-    stroke: var(--node-stroke);
+    fill: var(--bg);
+    stroke: var(--edge);
     stroke-width: 1.5;
     transition: fill var(--medium), stroke var(--medium);
   }
@@ -283,15 +338,17 @@
     fill: none;
   }
   .node[data-state='trail'] :is(rect, path) {
-    stroke: var(--trail);
-    stroke-width: 2;
+    stroke: var(--node);
+  }
+  .node[data-state='trail'] :is(rect, path:not(.rim)) {
+    fill: var(--surface);
   }
   .node[data-state='active'] :is(rect, path) {
     stroke: var(--accent);
     stroke-width: 2.5;
   }
   .node[data-state='active'] :is(rect, path:not(.rim)) {
-    fill: color-mix(in srgb, var(--accent) 11%, var(--node));
+    fill: var(--accent-tint);
   }
   .label {
     font-size: 17px;
@@ -299,19 +356,31 @@
     text-anchor: middle;
   }
   .db {
-    font-size: 15px;
+    font-size: 16.5px;
+    font-weight: 500;
   }
   .sub {
     fill: var(--muted);
-    font-size: 12.5px;
+    font-size: 15px;
     text-anchor: middle;
+  }
+  .node[data-state='idle'] .label {
+    fill: var(--muted);
   }
   .packet rect {
     fill: var(--kind);
   }
+  .packet .mark :is(circle, path, rect) {
+    fill: var(--on-kind);
+  }
+  .packet .mark .x {
+    fill: none;
+    stroke: var(--on-kind);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
   .packet text {
     fill: var(--on-kind);
-    font-size: 12px;
     font-weight: 600;
     text-anchor: middle;
   }
@@ -320,4 +389,21 @@
   .packet[data-kind='evt'] { --kind: var(--evt); }
   .packet[data-kind='db'] { --kind: var(--db); }
   .packet[data-kind='err'] { --kind: var(--err); }
+
+  /* tall layout: drawn at about 1:1 on a phone, so sizes are real pixels */
+  [data-layout='tall'] .label {
+    font-size: 14px;
+  }
+  [data-layout='tall'] .db {
+    font-size: 13px;
+  }
+  [data-layout='tall'] .sub {
+    font-size: 13px;
+  }
+  [data-layout='tall'] .zone-title {
+    font-size: 12px;
+  }
+  [data-layout='tall'] .bus-label {
+    font-size: 12px;
+  }
 </style>
