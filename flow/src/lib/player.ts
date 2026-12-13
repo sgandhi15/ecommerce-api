@@ -104,14 +104,22 @@ export function createPlayer(
         }
       }
     }
+    // Only tick while something moves: an idle or paused player costs nothing.
+    frameId = running && tweens.length ? requestAnimationFrame(frame) : 0;
+  }
+
+  /** Start the clock's frames again (they stop while nothing moves). */
+  function wake() {
+    if (frameId || !running) return;
+    lastFrame = performance.now();
     frameId = requestAnimationFrame(frame);
   }
-  frameId = requestAnimationFrame(frame);
 
   /** Resolves true when it finishes, false if it was cancelled. */
   const tween = (duration: number, update?: Tween['update'], delay = 0) =>
     new Promise<boolean>((resolve) => {
       tweens.push({ start: time + delay, duration, update, resolve });
+      wake();
     });
 
   function cancelTweens() {
@@ -368,7 +376,10 @@ export function createPlayer(
   function playPause() {
     if (busy) {
       running = !running;
-      if (running) auto = true;
+      if (running) {
+        auto = true;
+        wake();
+      }
       emit();
       return;
     }

@@ -11,6 +11,7 @@
 import { ClientRouter } from 'astro:transitions';
 import Tabs from '../components/Tabs.astro';
 import { url } from '../lib/urls';
+import monoRegular from '../assets/fonts/openmono-regular-latin.woff2?url';
 import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/shell.css';
@@ -46,6 +47,9 @@ const analyticsToken = process.env.FLOW_ANALYTICS_TOKEN || undefined;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <title>{title}</title>
+    {/* Regular only: preloading the other faces too was measured slower on a
+        slow connection (they compete with the CSS and delay first paint). */}
+    <link rel="preload" href={monoRegular} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
     {
       canonical && previewImage && (
@@ -81,6 +85,10 @@ const analyticsToken = process.env.FLOW_ANALYTICS_TOKEN || undefined;
       )
     }
     <ClientRouter />
+    <script>
+      // keeps hovered pages in memory, so switching pages needs no round trip
+      import '../lib/prefetch';
+    </script>
     <script is:inline>
       // Small screens get a notice instead of the flow diagram (flow.css);
       // "Continue anyway" lifts it for this browser session. Applied before
